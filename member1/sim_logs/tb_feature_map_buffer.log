@@ -1,0 +1,3 @@
+=== tb_feature_map_buffer ===
+PASS: tb_feature_map_buffer (8 checks)
+testbench/tb_feature_map_buffer.sv:160: $finish called at 800000 (1ps)

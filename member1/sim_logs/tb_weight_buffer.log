@@ -1,0 +1,3 @@
+=== tb_weight_buffer ===
+PASS: tb_weight_buffer (7 checks)
+testbench/tb_weight_buffer.sv:141: $finish called at 510000 (1ps)

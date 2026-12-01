@@ -1,0 +1,3 @@
+=== tb_line_buffer ===
+PASS: tb_line_buffer (4 checks)
+testbench/tb_line_buffer.sv:161: $finish called at 530000 (1ps)

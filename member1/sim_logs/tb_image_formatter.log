@@ -1,0 +1,3 @@
+=== tb_image_formatter ===
+PASS: tb_image_formatter (8 checks)
+testbench/tb_image_formatter.sv:170: $finish called at 370000 (1ps)

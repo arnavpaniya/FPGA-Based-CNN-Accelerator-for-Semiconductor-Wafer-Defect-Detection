@@ -1,0 +1,3 @@
+=== tb_input_fifo ===
+PASS: tb_input_fifo (18 checks)
+testbench/tb_input_fifo.sv:150: $finish called at 220000 (1ps)

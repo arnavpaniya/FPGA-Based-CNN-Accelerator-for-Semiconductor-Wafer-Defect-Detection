@@ -1,0 +1,3 @@
+=== tb_input_controller ===
+PASS: tb_input_controller (16 checks)
+testbench/tb_input_controller.sv:142: $finish called at 950000 (1ps)
