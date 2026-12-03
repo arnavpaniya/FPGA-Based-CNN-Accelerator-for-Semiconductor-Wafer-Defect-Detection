@@ -1,4 +1,4 @@
-# Runs all implemented Member 3 testbenches in both Icarus Verilog and Vivado XSim.
+# Runs all Member 3 testbenches (10 unit + 1 integration) in Icarus Verilog & Vivado XSim.
 $ErrorActionPreference = 'Continue'
 $m3 = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $m3
@@ -11,12 +11,15 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $vivadoBin = "C:\Xilinx\2025.1\Vivado\bin"
 $hasXsim = Test-Path "$vivadoBin\xsim.bat"
 $fail = 0
+$allRtl = Get-ChildItem rtl\*.sv | Sort-Object Name | ForEach-Object { "rtl\$($_.Name)" }
 
 foreach ($tb in Get-ChildItem testbench\tb_*.sv | Sort-Object Name) {
     $name = $tb.BaseName
     switch ($name) {
-        "tb_activation_unit" { $srcs = @("rtl\relu_unit.sv", "rtl\activation_unit.sv") }
-        default              { $srcs = @("rtl\$($name.Substring(3)).sv") }
+        "tb_activation_unit"         { $srcs = @("rtl\relu_unit.sv", "rtl\activation_unit.sv") }
+        "tb_fc_controller"           { $srcs = @("rtl\fc_mac.sv", "rtl\fc_controller.sv") }
+        "tb_member3_postprocess_top" { $srcs = $allRtl }
+        default                      { $srcs = @("rtl\$($name.Substring(3)).sv") }
     }
 
     $ivLog = "simulation\logs\${name}_iverilog.log"
@@ -40,5 +43,5 @@ foreach ($tb in Get-ChildItem testbench\tb_*.sv | Sort-Object Name) {
     }
 }
 
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue xsim.dir, xvlog.log, xvlog.pb, xelab.log, xelab.pb, xsim.log, xsim.jou, webtalk*.jou, webtalk*.log, dfx_runtime.txt, *.wdb, simulation\*.vvp
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue xsim.dir, xvlog.log, xvlog.pb, xelab.log, xelab.pb, xsim.log, xsim.jou, xsim*.backup.log, webtalk*.jou, webtalk*.log, dfx_runtime.txt, *.wdb, simulation\*.vvp
 exit $fail

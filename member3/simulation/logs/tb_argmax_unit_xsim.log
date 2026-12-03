@@ -21,7 +21,7 @@ Built simulation snapshot sim_argmax_unit
   **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
   **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
   **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
-  **** Start of session at: Thu Dec  3 21:58:36 2026
+  **** Start of session at: Thu Dec  3 22:19:21 2026
     ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
     ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 
@@ -33,4 +33,4 @@ run -all
 PASS: tb_argmax_unit (40 checks passed)
 $finish called at time : 736 ns : File "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_argmax_unit.sv" Line 213
 exit
-INFO: [Common 17-206] Exiting xsim at Thu Dec  3 21:58:38 2026...
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 22:19:23 2026...

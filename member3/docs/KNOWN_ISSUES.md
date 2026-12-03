@@ -1,0 +1,10 @@
+# MEMBER 3 — KNOWN ISSUES, ASSUMPTIONS & OPEN DEPENDENCIES
+
+| ID | Item | Status / Impact | Mitigation / Action Required |
+|---|---|---|---|
+| **K-1** | **PyTorch model & quantization metadata absent** | Input dims (`48x48`), class count (`9`), label map, pooling config, GAP presence, and `requantizer` multipliers/shifts/zero-points/rounding are still parameterized placeholders. | Update top-level parameters / `layer_scheduler` tables once `.pth`/`.pt` model export is added to the repository, then re-run `run_tests.ps1`. |
+| **K-2** | **Member 2 4-lane vs 1-lane handoff unresolved** | Member 2 RTL is not yet in the repository. `member3_postprocess_top` accepts a 1-lane `INT32` stream (`conv_acc_in`). | Either serialize Member 2's 4 lanes over 4 cycles or instantiate 4 parallel `bias_adder`/`requantizer` channels during Phase 4 integration. |
+| **K-3** | **Member 1 `weight_buffer` bias byte order** | `fc_controller` assumes 32-bit signed biases are stored little-endian across 4 consecutive `weight_buffer` addresses (`[7:0]` at `base+0` .. `[31:24]` at `base+3`). | Confirm packing order with Member 1 & Member 4 weight-export script. |
+| **K-4** | **Member 1 `bram_controller` port sharing** | `bram_controller` has one `rd_*` port (`weight_buffer` also has one `rd_*` port). | Member 4 must mux Member 2 (conv phase) and Member 3 (FC phase) read requests cleanly using `mode_fc`. |
+| **K-5** | **Vivado `xc7z020clg400-1` device pack missing locally** | The local Vivado 2025.1 installation lacks Zynq-7000 (`*7z020*`) part files; synthesis was run on an installed Artix-7 `-1` part (same 7-Series LUT6/FD/DSP48E1 fabric). | Re-run `vivado_synth.tcl` on a Vivado install with Zynq-7000 device support to obtain final `xc7z020clg400-1` PYNQ-Z2 post-route timing & utilization. |
+| **K-6** | **ReLU vs Requantizer order** | `member3_postprocess_top` runs `bias_adder -> requantizer -> activation_unit` (standard symmetric `INT8` post-quantization ReLU). | If the exported PyTorch model applies asymmetric `zero_point` with ReLU before requantization, enable `USE_ZP=1` or reorder `activation_unit` before `requantizer`. |

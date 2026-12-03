@@ -11,13 +11,17 @@
 - **Stage 2 & Stage 3 (`pooling_unit`, `global_avg_pool`, `requantizer`, `fc_mac`, `fc_controller`, `member3_postprocess_top`):** Pending model quantization/layer confirmation or approval to proceed with parameterized defaults.
 
 ## Running Verification
-- **Windows (Icarus Verilog + Vivado XSim):**
+- **Windows (Icarus Verilog + Vivado XSim — all 11 testbenches):**
   ```powershell
   powershell -ExecutionPolicy Bypass -File member3\run_tests.ps1
   ```
 - **Bash / Linux / Git Bash (Icarus Verilog):**
   ```bash
   ./member3/run_tests.sh
+  ```
+- **Vivado Batch Synthesis:**
+  ```powershell
+  vivado -mode batch -nojournal -nolog -source member3\vivado_synth.tcl
   ```
 
 ## Directory Layout

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs all implemented Member 3 testbenches with Icarus Verilog (-g2012).
+# Runs all Member 3 testbenches (10 unit + 1 integration) with Icarus Verilog (-g2012).
 # Logs go to member3/simulation/logs/<tb>_iverilog.log.
 
 set -u
@@ -19,6 +19,12 @@ for tb in testbench/tb_*.sv; do
     case "$name" in
         tb_activation_unit)
             srcs=(rtl/relu_unit.sv rtl/activation_unit.sv)
+            ;;
+        tb_fc_controller)
+            srcs=(rtl/fc_mac.sv rtl/fc_controller.sv)
+            ;;
+        tb_member3_postprocess_top)
+            srcs=(rtl/*.sv)
             ;;
         *)
             srcs=("rtl/${name#tb_}.sv")

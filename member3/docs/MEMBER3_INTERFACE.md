@@ -130,13 +130,13 @@
 
 ### 2.6 `global_avg_pool.sv`
 **Role:** Computes per-channel spatial mean across $H \times W$ elements; enabled only if required by verified model.  
-**Parameters:** `DATA_W = 8`, `MAX_H = 48`, `MAX_W = 48`, `MAX_C = 256`, `ACC_W = DATA_W + 12`
+**Parameters:** `DATA_W = 8`, `MAX_H = 48`, `MAX_W = 48`, `MAX_C = 256`, `ACC_W = DATA_W + 12`, `MULT_W = 17` (fits 1× DSP48E1)
 
 | Port | Dir | Width | Signed | Reset Val | Description |
 |---|---|---:|---|---|---|
 | `clk`, `rst_n`, `start` | in | 1 | No | — | Clock, sync reset, 1-cycle start pulse |
 | `cfg_height`, `cfg_width`, `cfg_channels` | in | 8, 8, 10 | No | — | Spatial $H, W$ and channel count $C$ |
-| `inv_hw_mult`, `inv_hw_shift` | in | 24, 6 | No | — | Fixed-point reciprocal scaling for $1/(H \cdot W)$ |
+| `inv_hw_mult`, `inv_hw_shift` | in | `MULT_W` (17), 6 | No | — | Fixed-point reciprocal scaling for $1/(H \cdot W)$ |
 | `data_valid`, `data_ready`, `data_in` | in, out, in | 1, 1, `DATA_W` | `data_in` **Yes** | `data_ready=0` | Input pixel stream |
 | `out_valid`, `out_ready`, `data_out` | out, in, out | 1, 1, `DATA_W` | `data_out` **Yes** | `out_valid=0`, `'0` | 1 averaged output per channel |
 | `busy`, `done`, `error` | out | 1 | No | `1'b0` | Status (`done` 1-cycle pulse; `error` on zero dims) |
