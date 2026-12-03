@@ -1,0 +1,32 @@
+#-----------------------------------------------------------
+# xsim v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Thu Dec  3 21:58:41 2026
+# Process ID         : 13640
+# Current directory  : C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/sim_bias_adder/xsim_script.tcl}
+# Log file           : C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/xsim.log
+# Journal file       : C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3\xsim.jou
+# Running On         : DESKTOP-F0RP4M2
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen 7 7745HX with Radeon Graphics        
+# CPU Frequency      : 3593 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 16845 MB
+# Swap memory        : 24696 MB
+# Total Virtual      : 41541 MB
+# Available Virtual  : 19211 MB
+#-----------------------------------------------------------
+source xsim.dir/sim_bias_adder/xsim_script.tcl
+# xsim {sim_bias_adder} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+=== tb_bias_adder ===
+PASS: tb_bias_adder (506 checks passed)
+$finish called at time : 1356 ns : File "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_bias_adder.sv" Line 221
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 21:58:43 2026...

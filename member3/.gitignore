@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.vvp
+*.wdb
+*.jou
+*.pb
+xsim.dir/
+dfx_runtime.txt
+xvlog.log
+xelab.log
+xsim.log
+webtalk*.log
+webtalk*.jou

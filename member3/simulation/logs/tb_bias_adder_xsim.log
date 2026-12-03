@@ -1,0 +1,37 @@
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/bias_adder.sv" into library work
+INFO: [VRFC 10-311] analyzing module bias_adder
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_bias_adder.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_bias_adder
+Vivado Simulator v2025.1.0
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/Xilinx/2025.1/Vivado/bin/unwrapped/win64.o/xelab.exe tb_bias_adder -s sim_bias_adder 
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.bias_adder_default
+Compiling module work.bias_adder(SATURATE=1'b0)
+Compiling module work.tb_bias_adder
+Built simulation snapshot sim_bias_adder
+
+****** xsim v2025.1 (64-bit)
+  **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+  **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+  **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+  **** Start of session at: Thu Dec  3 21:58:41 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/sim_bias_adder/xsim_script.tcl
+# xsim {sim_bias_adder} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+=== tb_bias_adder ===
+PASS: tb_bias_adder (506 checks passed)
+$finish called at time : 1356 ns : File "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_bias_adder.sv" Line 221
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 21:58:43 2026...
