@@ -1,0 +1,66 @@
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/activation_unit.sv" into library work
+INFO: [VRFC 10-311] analyzing module activation_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/argmax_unit.sv" into library work
+INFO: [VRFC 10-311] analyzing module argmax_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/bias_adder.sv" into library work
+INFO: [VRFC 10-311] analyzing module bias_adder
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/class_output.sv" into library work
+INFO: [VRFC 10-311] analyzing module class_output
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/fc_controller.sv" into library work
+INFO: [VRFC 10-311] analyzing module fc_controller
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/fc_mac.sv" into library work
+INFO: [VRFC 10-311] analyzing module fc_mac
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/global_avg_pool.sv" into library work
+INFO: [VRFC 10-311] analyzing module global_avg_pool
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/member3_postprocess_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module member3_postprocess_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/pooling_unit.sv" into library work
+INFO: [VRFC 10-311] analyzing module pooling_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/relu_unit.sv" into library work
+INFO: [VRFC 10-311] analyzing module relu_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/requantizer.sv" into library work
+INFO: [VRFC 10-311] analyzing module requantizer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_member3_postprocess_top.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_member3_postprocess_top
+Vivado Simulator v2025.1.0
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/Xilinx/2025.1/Vivado/bin/unwrapped/win64.o/xelab.exe tb_member3_postprocess_top -s sim_member3_postprocess_top 
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.bias_adder_default
+Compiling module work.requantizer_default
+Compiling module work.relu_unit
+Compiling module work.activation_unit
+Compiling module work.pooling_unit_default
+Compiling module work.global_avg_pool(MAX_C=16)
+Compiling module work.fc_controller(MAX_FEATURES=256,M...
+Compiling module work.fc_mac_default
+Compiling module work.argmax_unit(MAX_CLASSES=9)
+Compiling module work.class_output(MAX_CLASSES=9)
+Compiling module work.member3_postprocess_top(MAX_C=16...
+Compiling module work.tb_member3_postprocess_top
+Built simulation snapshot sim_member3_postprocess_top
+
+****** xsim v2025.1 (64-bit)
+  **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+  **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+  **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+  **** Start of session at: Thu Dec  3 22:19:59 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/sim_member3_postprocess_top/xsim_script.tcl
+# xsim {sim_member3_postprocess_top} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+=== tb_member3_postprocess_top ===
+PASS: tb_member3_postprocess_top (26 checks passed)
+$finish called at time : 3816 ns : File "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_member3_postprocess_top.sv" Line 384
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 22:20:01 2026...

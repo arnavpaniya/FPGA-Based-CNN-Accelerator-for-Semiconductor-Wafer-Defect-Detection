@@ -1,0 +1,36 @@
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/rtl/relu_unit.sv" into library work
+INFO: [VRFC 10-311] analyzing module relu_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_relu_unit.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_relu_unit
+Vivado Simulator v2025.1.0
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/Xilinx/2025.1/Vivado/bin/unwrapped/win64.o/xelab.exe tb_relu_unit -s sim_relu_unit 
+Multi-threading is on. Using 14 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.relu_unit
+Compiling module work.tb_relu_unit
+Built simulation snapshot sim_relu_unit
+
+****** xsim v2025.1 (64-bit)
+  **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+  **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+  **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+  **** Start of session at: Thu Dec  3 22:20:10 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/sim_relu_unit/xsim_script.tcl
+# xsim {sim_relu_unit} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+=== tb_relu_unit ===
+PASS: tb_relu_unit (524 checks passed)
+$finish called at time : 2676 ns : File "C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/testbench/tb_relu_unit.sv" Line 164
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 22:20:12 2026...

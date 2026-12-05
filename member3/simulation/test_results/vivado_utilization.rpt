@@ -1,0 +1,35 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Thu Dec  3 22:20:12 2026
+| Host         : DESKTOP-F0RP4M2 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/Users/Admin/.gemini/antigravity/scratch/FPGA-Based-CNN-Accelerator-for-Semiconductor-Wafer-Defect-Detection/member3/simulation/test_results/vivado_utilization.rpt
+| Design       : member3_postprocess_top
+| Device       : xc7a12tcsg325-1
+| Speed File   : -1
+| Design State : Synthesized
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------------+-----------------+------------+------------+---------+------+------+--------+--------+------------+
+|           Instance          |      Module     | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++-----------------------------+-----------------+------------+------------+---------+------+------+--------+--------+------------+
+| member3_postprocess_top     |           (top) |       1599 |       1563 |      36 |    0 | 1298 |      0 |      0 |          6 |
+|   (member3_postprocess_top) |           (top) |         49 |         49 |       0 |    0 |   54 |      0 |      0 |          0 |
+|   gen_gap.u_gap             | global_avg_pool |        341 |        341 |       0 |    0 |  122 |      0 |      0 |          1 |
+|   gen_pool.u_pooling        |    pooling_unit |        448 |        412 |      36 |    0 |  172 |      0 |      0 |          0 |
+|   u_argmax                  |     argmax_unit |         48 |         48 |       0 |    0 |   50 |      0 |      0 |          0 |
+|   u_class_output            |    class_output |          6 |          6 |       0 |    0 |  519 |      0 |      0 |          0 |
+|   u_fc_ctrl                 |   fc_controller |        184 |        184 |       0 |    0 |  191 |      0 |      0 |          0 |
+|   u_requantizer             |     requantizer |        450 |        450 |       0 |    0 |  135 |      0 |      0 |          4 |
++-----------------------------+-----------------+------------+------------+---------+------+------+--------+--------+------------+
+
+
