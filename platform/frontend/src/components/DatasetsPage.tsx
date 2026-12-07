@@ -1,10 +1,9 @@
+"use client";
+
 import { useRef, useState } from "react";
 import { FolderUp, Plus, RotateCcw, Trash2, UploadCloud, HardDrive } from "lucide-react";
-import { api } from "../api";
+import { platformClient, type ChunkUploadProgress } from "../lib/platformClient";
 import type { Dataset } from "../types";
-
-const CHUNK_SIZE = 100;
-const MAX_CONCURRENT_CHUNKS = 3;
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 B";
@@ -25,13 +24,7 @@ export function DatasetsPage({
   const [creating, setCreating] = useState(false);
   const [selectedDatasetId, setSelectedDatasetId] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [uploadStats, setUploadStats] = useState<{
-    totalFiles: number;
-    uploadedFiles: number;
-    rejectedFiles: number;
-    chunksDone: number;
-    totalChunks: number;
-  } | null>(null);
+  const [uploadStats, setUploadStats] = useState<ChunkUploadProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,7 +38,7 @@ export function DatasetsPage({
     setCreating(true);
     setError(null);
     try {
-      const ds = await api.createDataset(name.trim(), description.trim());
+      const ds = await platformClient.createDataset(name.trim(), description.trim());
       setName("");
       setDescription("");
       setSelectedDatasetId(ds.id);
@@ -66,41 +59,8 @@ export function DatasetsPage({
 
     setError(null);
     setUploading(true);
-    const totalFiles = fileList.length;
-    const totalChunks = Math.ceil(totalFiles / CHUNK_SIZE);
-    let uploadedFiles = 0;
-    let rejectedFiles = 0;
-    let chunksDone = 0;
-
-    setUploadStats({ totalFiles, uploadedFiles: 0, rejectedFiles: 0, chunksDone: 0, totalChunks });
-
     try {
-      // Build chunk index ranges without copying all File bytes into memory
-      const chunkIndices: number[] = [];
-      for (let i = 0; i < totalChunks; i++) chunkIndices.push(i);
-
-      let cursor = 0;
-      const worker = async () => {
-        while (cursor < chunkIndices.length) {
-          const idx = chunkIndices[cursor++];
-          const start = idx * CHUNK_SIZE;
-          const end = Math.min(start + CHUNK_SIZE, totalFiles);
-          const slice: File[] = [];
-          for (let j = start; j < end; j++) {
-            const f = fileList.item(j);
-            if (f) slice.push(f);
-          }
-          const res = await api.uploadChunk(activeTargetId, slice);
-          uploadedFiles += res.accepted;
-          rejectedFiles += res.rejected.length;
-          chunksDone += 1;
-          setUploadStats({ totalFiles, uploadedFiles, rejectedFiles, chunksDone, totalChunks });
-        }
-      };
-
-      const workers = Array.from({ length: Math.min(MAX_CONCURRENT_CHUNKS, totalChunks) }, () => worker());
-      await Promise.all(workers);
-      await api.completeUpload(activeTargetId);
+      await platformClient.uploadDatasetFiles(activeTargetId, fileList, setUploadStats);
       onRefresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -162,7 +122,7 @@ export function DatasetsPage({
             <h3 className="text-base font-semibold text-slate-100">
               Chunked Bulk Upload (100,000+ Ready)
             </h3>
-            <span className="text-xs text-slate-400">{CHUNK_SIZE} files/chunk</span>
+            <span className="text-xs text-slate-400">100 files/chunk</span>
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1">Target Dataset</label>
@@ -297,7 +257,7 @@ export function DatasetsPage({
                       <button
                         type="button"
                         onClick={async () => {
-                          await api.resetDataset(d.id);
+                          await platformClient.resetDataset(d.id);
                           onRefresh();
                         }}
                         title="Reset & restart processing"
@@ -309,7 +269,7 @@ export function DatasetsPage({
                       <button
                         type="button"
                         onClick={async () => {
-                          await api.deleteDataset(d.id);
+                          await platformClient.deleteDataset(d.id);
                           onRefresh();
                         }}
                         title="Delete dataset"

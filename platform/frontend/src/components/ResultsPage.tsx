@@ -1,7 +1,9 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { api } from "../api";
+import { platformClient } from "../lib/platformClient";
 import { WAFER_CLASSES, type DashboardSummary, type Dataset, type WaferImageItem } from "../types";
 
 const COLORS = [
@@ -41,7 +43,7 @@ export function ResultsPage({
       return;
     }
     let cancelled = false;
-    api
+    platformClient
       .listImages({
         datasetId: activeDsId,
         page,
@@ -223,7 +225,7 @@ export function ResultsPage({
             >
               <div className="aspect-square w-full overflow-hidden rounded-lg bg-slate-950 flex items-center justify-center">
                 <img
-                  src={api.imageRawUrl(img.id)}
+                  src={platformClient.imageRawUrl(img.id)}
                   alt={img.filename}
                   loading="lazy"
                   className="h-full w-full object-contain group-hover:scale-105 transition"
@@ -288,7 +290,7 @@ export function ResultsPage({
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="flex aspect-square items-center justify-center rounded-xl border border-slate-800 bg-slate-950 p-4">
                 <img
-                  src={api.imageRawUrl(inspected.id)}
+                  src={platformClient.imageRawUrl(inspected.id)}
                   alt={inspected.filename}
                   className="max-h-full max-w-full object-contain"
                 />

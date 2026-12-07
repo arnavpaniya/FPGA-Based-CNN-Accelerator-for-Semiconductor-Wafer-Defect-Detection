@@ -1,15 +1,17 @@
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Cpu, Database, LayoutDashboard, PlayCircle } from "lucide-react";
-import { api } from "./api";
-import { DatasetsPage } from "./components/DatasetsPage";
-import { InferencePage } from "./components/InferencePage";
-import { OverviewPage } from "./components/OverviewPage";
-import { ResultsPage } from "./components/ResultsPage";
-import type { DashboardSummary, Dataset, InferenceJob } from "./types";
+import { platformClient } from "../lib/platformClient";
+import { DatasetsPage } from "../components/DatasetsPage";
+import { InferencePage } from "../components/InferencePage";
+import { OverviewPage } from "../components/OverviewPage";
+import { ResultsPage } from "../components/ResultsPage";
+import type { DashboardSummary, Dataset, InferenceJob } from "../types";
 
 type Tab = "overview" | "datasets" | "inference" | "results";
 
-export default function App() {
+export default function HomePage() {
   const [tab, setTab] = useState<Tab>("overview");
   const [datasets, setDatasets] = useState<Dataset[]>([]);
   const [selectedDatasetId, setSelectedDatasetId] = useState<number | null>(null);
@@ -19,9 +21,9 @@ export default function App() {
   const refreshAll = useCallback(async () => {
     try {
       const [dsList, sum, jobList] = await Promise.all([
-        api.listDatasets(),
-        api.getSummary(selectedDatasetId),
-        api.listJobs(selectedDatasetId),
+        platformClient.listDatasets(),
+        platformClient.getSummary(selectedDatasetId),
+        platformClient.listJobs(selectedDatasetId),
       ]);
       setDatasets(dsList);
       setSummary(sum);
@@ -35,21 +37,22 @@ export default function App() {
     refreshAll();
   }, [refreshAll]);
 
-  // Live SSE stream for real-time job & dashboard updates without polling/reloading
   useEffect(() => {
-    const es = new EventSource("/api/events");
-    es.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data);
-        if (msg.type === "job_update") {
-          refreshAll();
-        }
-      } catch {
-        // ignore keepalives
+    return platformClient.subscribeEvents((updatedJob) => {
+      setJobs((prev) => {
+        const idx = prev.findIndex((j) => j.id === updatedJob.id);
+        if (idx === -1) return [updatedJob, ...prev];
+        const next = [...prev];
+        next[idx] = updatedJob;
+        return next;
+      });
+      if (updatedJob.status === "completed" || updatedJob.status === "cancelled" || updatedJob.status === "failed") {
+        refreshAll();
+      } else {
+        platformClient.getSummary(selectedDatasetId).then(setSummary).catch(() => {});
       }
-    };
-    return () => es.close();
-  }, [refreshAll]);
+    });
+  }, [refreshAll, selectedDatasetId]);
 
   const navItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "overview", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4" /> },
@@ -60,7 +63,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Header */}
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -69,7 +71,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-slate-100">
-                PYNQ-Z2 Wafer Defect Detection
+                FPGA CNN Accelerator
               </h1>
               <p className="text-xs text-slate-400">
                 XC7Z020 CNN Accelerator · 48×48 Quantized · 9-Class WM-811K
@@ -108,7 +110,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* Navigation */}
         <nav className="mx-auto flex max-w-7xl gap-1 px-6">
           {navItems.map((item) => (
             <button
@@ -128,7 +129,6 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Main Content */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
         {tab === "overview" && <OverviewPage summary={summary} />}
         {tab === "datasets" && <DatasetsPage datasets={datasets} onRefresh={refreshAll} />}
@@ -142,6 +142,13 @@ export default function App() {
         )}
         {tab === "results" && <ResultsPage datasets={datasets} summary={summary} />}
       </main>
+
+      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-6 text-[11px] text-slate-500">
+          <span>FPGA CNN Accelerator · Xilinx Zynq-7000 XC7Z020 (PYNQ-Z2)</span>
+          <span className="font-mono">Dataset → FastAPI → Object Storage → Batch Queue → PYNQ-Z2 Bridge → Dashboard</span>
+        </div>
+      </footer>
     </div>
   );
 }

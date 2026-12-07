@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Activity,
   CheckCircle2,
@@ -202,12 +204,12 @@ function KpiCard({
   sub: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+    <div className="rounded-xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-sm backdrop-blur">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wider text-slate-400">{label}</span>
         {icon}
       </div>
-      <div className="mt-2 text-2xl font-bold text-slate-100">{value}</div>
+      <div className="mt-2 text-2xl font-bold tracking-tight text-slate-100 tabular-nums">{value}</div>
       <div className="mt-1 text-xs text-slate-400">{sub}</div>
     </div>
   );

@@ -17,7 +17,7 @@ ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp",
 
 
 class Settings(BaseSettings):
-    app_name: str = "FPGA Wafer Defect Detection Platform"
+    app_name: str = "FPGA CNN Accelerator"
     database_url: str = "sqlite:///./data/wafer_platform.db"
     storage_backend: str = "local"  # "local" or "s3"
     local_storage_dir: str = "./data/object_storage"

@@ -1,6 +1,8 @@
+"use client";
+
 import { useState } from "react";
 import { Cpu, Pause, Play, Square, FlaskConical } from "lucide-react";
-import { api } from "../api";
+import { platformClient } from "../lib/platformClient";
 import type { Dataset, FPGAStatus, InferenceJob } from "../types";
 
 export function InferencePage({
@@ -32,7 +34,7 @@ export function InferencePage({
     setSubmitting(true);
     setError(null);
     try {
-      await api.createJob({
+      await platformClient.createJob({
         dataset_id: selectedId,
         inference_mode: mode,
         batch_size: batchSize,
@@ -191,7 +193,7 @@ export function InferencePage({
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.pauseJob(job.id);
+                            await platformClient.pauseJob(job.id);
                             onRefresh();
                           }}
                           className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
@@ -204,7 +206,7 @@ export function InferencePage({
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.resumeJob(job.id);
+                            await platformClient.resumeJob(job.id);
                             onRefresh();
                           }}
                           className="inline-flex items-center gap-1 rounded-md border border-sky-500/50 px-2.5 py-1 text-xs text-sky-300 hover:bg-sky-950/40"
@@ -217,7 +219,7 @@ export function InferencePage({
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.cancelJob(job.id);
+                            await platformClient.cancelJob(job.id);
                             onRefresh();
                           }}
                           className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-950/40"

@@ -4,7 +4,7 @@ End-to-end web dashboard, scalable chunked-upload backend, and PYNQ-Z2 FPGA brid
 
 ## Directory Structure
 - `backend/` — FastAPI server, SQLAlchemy metadata models (PostgreSQL / SQLite), object-storage abstraction (Local / S3-MinIO), 48×48 preprocessing, batch worker, and SSE live updates.
-- `frontend/` — React + Vite + Tailwind CSS + Recharts dashboard (Overview, Datasets with 100k+ chunked upload, Inference Control, Results & Image Inspection).
+- `frontend/` — Next.js (App Router) + Tailwind CSS + Recharts dashboard (Overview, Datasets with 100k+ chunked upload, Inference Control, Results & Image Inspection).
 - `fpga_bridge/` — Separate Python service that runs on the PYNQ-Z2 ARM Linux board (`AXI DMA` + `Overlay` interface).
 - `docker-compose.yml` — Optional PostgreSQL + MinIO (S3) + Redis stack for production 100k+ scale.
 
@@ -25,7 +25,7 @@ cd platform/frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173`.
+Open `http://localhost:3000`.
 
 ### 3. Connect Real PYNQ-Z2 Hardware (Phase 3 & 4)
 See [`fpga_bridge/README.md`](fpga_bridge/README.md) to run `bridge_server.py` on the PYNQ-Z2 board, then set:
