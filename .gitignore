@@ -1,0 +1,58 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Environment / Secrets
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+platform/backend/data/
+*.db
+*.sqlite3
+
+# Node / Next.js Frontend
+node_modules/
+platform/frontend/.next/
+platform/frontend/dist/
+platform/frontend/out/
+platform/frontend/next-env.d.ts
+platform/frontend/tsconfig.tsbuildinfo
+npm-debug.log*
+
+# Simulation / Vivado transient artifacts
+*.vvp
+*.jou
+*.log
+*.str
+*.bak
+
+# Vivado project: generated output (regenerated from vivado/FPGA_CNN_Wafer.xpr)
+vivado/FPGA_CNN_Wafer.cache/
+vivado/FPGA_CNN_Wafer.gen/
+vivado/FPGA_CNN_Wafer.hw/
+vivado/FPGA_CNN_Wafer.ip_user_files/
+vivado/FPGA_CNN_Wafer.runs/
+vivado/FPGA_CNN_Wafer.sim/
+
+# Vivado / XSim transient files
+.Xil/
+xsim.dir/
+*.wdb
+*.pb
+webtalk*
+dfx_runtime.txt
+
+# Subsystem simulation logs are part of each handover package: keep them tracked
+!hw/*/simulation/logs/*.log

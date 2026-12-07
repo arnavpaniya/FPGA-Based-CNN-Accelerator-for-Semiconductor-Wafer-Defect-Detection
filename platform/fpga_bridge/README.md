@@ -6,7 +6,7 @@ This service runs **directly on the PYNQ-Z2 ARM Cortex-A9 (PYNQ Linux)** and iso
 `Website -> Backend API (FastAPI) -> PYNQ-Z2 Bridge (this service) -> AXI DMA -> Custom CNN RTL`
 
 ## Before Running on Hardware
-1. Place your Vivado 2025.2 `.bit` and `.hwh` files on the PYNQ-Z2 board (e.g. `/home/xilinx/wafer_cnn/wafer_cnn.bit`).
+1. Copy the overlay from `vivado/overlay/` (`wafer_cnn.bit` + `wafer_cnn.hwh`) to the PYNQ-Z2 board (e.g. `/home/xilinx/wafer_cnn/wafer_cnn.bit`).
 2. Verify IP names (`axi_dma_0`, `wafer_cnn_top_0`), AXI-Lite control offsets, input dtype (`uint8` vs `int8`), and 9-class output layout in `pynq_driver.py` against your Vivado block design.
 3. Start the bridge on the board:
    ```bash

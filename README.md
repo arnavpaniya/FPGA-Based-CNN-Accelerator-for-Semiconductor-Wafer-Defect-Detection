@@ -9,6 +9,50 @@
 
 ---
 
+## Repository Structure
+
+```text
+hw/                      RTL subsystems; each has rtl/, tb/, docs/, simulation/ and run_tests.sh
+├── input_memory/        Member 1: AXI-Stream input, formatter, line buffer, BRAM / ping-pong memory
+├── compute/             Member 2: window generator, depthwise/pointwise MACs, MAC array, accumulator
+└── post_processing/     Member 3: bias, requantization, ReLU, pooling, GAP, FC, argmax (+ Python golden reference)
+vivado/                  Member 4: Vivado 2025.2 project, Zynq block design, AXI wrapper, PYNQ overlay (.bit/.hwh)
+model/exports/           Quantized model packages: INT8 weights, biases, Q30 requant, configs, golden vectors
+reports/
+├── implementation/      Full-system post-route timing, utilization, power and clock reports
+└── post_processing/     Post-processing subsystem synthesis reports
+platform/                Web platform: Next.js dashboard, FastAPI backend, PYNQ-Z2 bridge
+Makefile                 make sim | backend | frontend | test | build
+```
+
+See [`vivado/README.md`](vivado/README.md) for a known issue: the integration RTL the Vivado project uses is not yet committed.
+
+### RTL Simulation Quick Start
+
+Requires Icarus Verilog (`iverilog`, `vvp`) with `-g2012` support and Python 3.
+
+```bash
+make sim                   # all three subsystems
+make sim-compute           # or one subsystem: sim-input-memory | sim-compute | sim-post-processing
+```
+
+### Web Platform Quick Start
+
+```bash
+# Terminal 1 — FastAPI Backend (http://localhost:8000)
+make backend
+
+# Terminal 2 — Next.js Dashboard (http://localhost:3000)
+make frontend
+
+# Run backend tests & Next.js production build
+make test && make build
+```
+
+See [`platform/README.md`](platform/README.md) and [`platform/CONTEXT.md`](platform/CONTEXT.md) for architecture details and PYNQ-Z2 hardware bridge setup.
+
+---
+
 ## 1. Project Overview
 
 This project aims to design and implement an FPGA-based Convolutional Neural Network (CNN) accelerator for semiconductor wafer defect detection.
@@ -252,6 +296,8 @@ The project is divided among four members. Each module has one primary owner. Ow
 
 ### Member 1 — Input Interface and Memory
 
+**Folder:** `hw/input_memory/`
+
 **Ownership:** Input reception, image formatting, local storage and memory movement.
 
 | Module | Responsibility |
@@ -270,6 +316,8 @@ The project is divided among four members. Each module has one primary owner. Ow
 **Handover:** RTL files, testbench, input-order tests, memory read/write tests, ping-pong tests, interface documentation and known issues.
 
 ### Member 2 — Shared CNN Compute Engine
+
+**Folder:** `hw/compute/`
 
 **Ownership:** Window generation and reusable depthwise/pointwise convolution datapath.
 
@@ -290,6 +338,8 @@ The project is divided among four members. Each module has one primary owner. Ow
 
 ### Member 3 — Post-Processing and Classification
 
+**Folder:** `hw/post_processing/`
+
 **Ownership:** Converts convolution accumulations into model-compatible feature maps and classification results.
 
 | Module | Responsibility |
@@ -308,6 +358,8 @@ The project is divided among four members. Each module has one primary owner. Ow
 **Handover:** RTL files, numerical golden vectors, rounding/saturation tests, pooling and classifier tests, label mapping and resource estimates.
 
 ### Member 4 — Control, AXI Integration and System Lead
+
+**Folder:** `vivado/`
 
 **Ownership:** Global sequencing, top-level integration, PS/PL communication and deployment.
 
@@ -463,43 +515,18 @@ Potential optimizations include:
 
 ## 15. Repository Structure
 
-The proposed repository layout is:
+The repository is organized by subsystem; see [Repository Structure](#repository-structure) at the top for the full tree. Each RTL subsystem under `hw/` follows the same layout:
 
 ```text
-FPGA-CNN-Wafer-Defect-Detection/
-├── README.md
-├── rtl/
-│   ├── input_memory/
-│   ├── compute/
-│   ├── post_processing/
-│   └── control/
-├── testbench/
-│   ├── input_memory/
-│   ├── compute/
-│   ├── post_processing/
-│   └── integration/
-├── model/
-│   ├── pytorch_model/
-│   ├── checkpoints/
-│   ├── quantized_weights/
-│   └── model_config/
-├── software/
-│   ├── preprocessing/
-│   ├── quantization/
-│   ├── reference_model/
-│   └── pynq_interface/
-├── constraints/
-├── vivado/
-├── reports/
-│   ├── synthesis/
-│   ├── timing/
-│   ├── power/
-│   └── verification/
-└── docs/
-    ├── architecture.md
-    ├── interface_specification.md
-    └── verification_plan.md
+hw/<subsystem>/
+├── rtl/            Synthesizable SystemVerilog
+├── tb/             Self-checking testbenches
+├── docs/           Interface, verification and handover documents
+├── simulation/     Committed simulation logs (and waveforms where produced)
+└── run_tests.sh    Runs every testbench with Icarus Verilog; non-zero exit on failure
 ```
+
+Still to be added: the top-level integration RTL (`hw/integration/`), the PyTorch training code and checkpoints (`model/`), and PYNQ host software beyond `platform/fpga_bridge/`.
 
 ## 16. Required Handover Package
 
