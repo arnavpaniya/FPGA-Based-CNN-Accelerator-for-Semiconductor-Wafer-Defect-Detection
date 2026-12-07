@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Database, FolderUp, HardDrive, Plus, RotateCcw, Trash2, UploadCloud } from "lucide-react";
+import { ChevronDown, Database, FolderUp, HardDrive, Plus, RotateCcw, Trash2, UploadCloud } from "lucide-react";
 import { platformClient, type ChunkUploadProgress } from "../lib/platformClient";
 import { formatBytes } from "../lib/waferClasses";
 import type { Dataset } from "../types";
@@ -84,7 +84,7 @@ export function DatasetsPage({
       : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pr-1">
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
@@ -140,19 +140,22 @@ export function DatasetsPage({
               <label htmlFor="ds-target" className="field-label">
                 Target dataset
               </label>
-              <select
-                id="ds-target"
-                value={activeTargetId ?? ""}
-                onChange={(e) => setSelectedDatasetId(Number(e.target.value))}
-                className="field"
-              >
-                {datasets.length === 0 && <option value="">Create a dataset first</option>}
-                {datasets.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    #{d.id} — {d.name} ({d.total_images.toLocaleString()} imgs)
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="ds-target"
+                  value={activeTargetId ?? ""}
+                  onChange={(e) => setSelectedDatasetId(Number(e.target.value))}
+                  className="h-10 w-full appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-9 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
+                >
+                  {datasets.length === 0 && <option value="">Create a dataset first</option>}
+                  {datasets.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      #{d.id} — {d.name} ({d.total_images.toLocaleString()} imgs)
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              </div>
             </div>
 
             <input

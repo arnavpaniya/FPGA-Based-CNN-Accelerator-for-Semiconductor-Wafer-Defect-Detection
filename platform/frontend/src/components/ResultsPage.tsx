@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ImageOff, Search, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ImageOff, Search, X } from "lucide-react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { platformClient } from "../lib/platformClient";
 import { classColor } from "../lib/waferClasses";
@@ -72,7 +72,7 @@ export function ResultsPage({
   const hasFilters = !!(statusFilter || classFilter || search);
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pr-1">
       {/* Class summary */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="panel lg:col-span-2">
@@ -188,59 +188,68 @@ export function ResultsPage({
       </div>
 
       {/* Filters */}
-      <div className="panel flex flex-wrap items-center gap-3 p-3">
-        <select
-          value={activeDsId ?? ""}
-          onChange={(e) => {
-            setDatasetId(Number(e.target.value));
-            setPage(1);
-          }}
-          className="field w-auto"
-          aria-label="Dataset"
-        >
-          {datasets.length === 0 && <option value="">No datasets</option>}
-          {datasets.map((d) => (
-            <option key={d.id} value={d.id}>
-              #{d.id} — {d.name}
-            </option>
-          ))}
-        </select>
+      <div className="panel flex flex-wrap items-center gap-2.5 rounded-2xl p-3">
+        <div className="relative">
+          <select
+            value={activeDsId ?? ""}
+            onChange={(e) => {
+              setDatasetId(Number(e.target.value));
+              setPage(1);
+            }}
+            className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
+            aria-label="Dataset"
+          >
+            {datasets.length === 0 && <option value="">No datasets</option>}
+            {datasets.map((d) => (
+              <option key={d.id} value={d.id}>
+                #{d.id} — {d.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+        </div>
 
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          className="field w-auto"
-          aria-label="Status filter"
-        >
-          <option value="">All statuses</option>
-          <option value="success">Success</option>
-          <option value="failed">Failed</option>
-          <option value="unclassified">Unclassified</option>
-          <option value="pending">Pending</option>
-        </select>
+        <div className="relative">
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
+            aria-label="Status filter"
+          >
+            <option value="">All statuses</option>
+            <option value="success">Success</option>
+            <option value="failed">Failed</option>
+            <option value="unclassified">Unclassified</option>
+            <option value="pending">Pending</option>
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+        </div>
 
-        <select
-          value={classFilter}
-          onChange={(e) => {
-            setClassFilter(e.target.value);
-            setPage(1);
-          }}
-          className="field w-auto"
-          aria-label="Class filter"
-        >
-          <option value="">All 9 classes</option>
-          {WAFER_CLASSES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            value={classFilter}
+            onChange={(e) => {
+              setClassFilter(e.target.value);
+              setPage(1);
+            }}
+            className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
+            aria-label="Class filter"
+          >
+            <option value="">All 9 classes</option>
+            {WAFER_CLASSES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+        </div>
 
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             value={search}
@@ -249,12 +258,14 @@ export function ResultsPage({
               setPage(1);
             }}
             placeholder="Filter by filename…"
-            className="field pl-9"
+            className="field h-9 pl-9 text-xs"
             aria-label="Filter by filename"
           />
         </div>
 
-        <span className="font-mono text-xs text-slate-500">{total.toLocaleString()} images</span>
+        <span className="inline-flex h-9 items-center rounded-xl border border-slate-200/90 bg-slate-100/90 px-3 font-mono text-xs text-slate-600 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]">
+          {total.toLocaleString()} images
+        </span>
       </div>
 
       {/* Gallery */}

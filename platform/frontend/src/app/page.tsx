@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, Cpu, Database, LayoutDashboard, PlayCircle } from "lucide-react";
+import { BarChart3, ChevronDown, Database, LayoutDashboard, PlayCircle } from "lucide-react";
 import { platformClient } from "../lib/platformClient";
 import { DatasetsPage } from "../components/DatasetsPage";
 import { InferencePage } from "../components/InferencePage";
@@ -118,12 +118,12 @@ export default function HomePage() {
   const page = PAGE_TITLES[tab];
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen gap-4 p-3 sm:p-5 lg:h-screen lg:overflow-hidden">
       {/* ---------- Sidebar (desktop) ---------- */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-900/[0.06] bg-white/60 backdrop-blur-xl lg:flex">
+      <aside className="glass-rail hidden h-full w-64 shrink-0 flex-col lg:flex">
         <Brand />
 
-        <nav className="flex flex-col gap-0.5 px-3 py-4" aria-label="Main">
+        <nav className="flex flex-col gap-1 px-3 py-4" aria-label="Main">
           <div className="eyebrow px-3 pb-2">Workspace</div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -134,13 +134,13 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setTab(item.id)}
                 aria-current={active ? "page" : undefined}
-                className={`group relative flex items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                className={`group relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition ${
                   active
-                    ? "bg-accent-500/10 text-slate-900"
-                    : "text-slate-600 hover:bg-slate-900/[0.04] hover:text-slate-800"
+                    ? "border border-slate-300 bg-gradient-to-b from-white to-slate-100 text-slate-900 shadow-[0_2px_4px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.95)]"
+                    : "text-slate-600 hover:bg-white/60 hover:text-slate-900"
                 }`}
               >
-                {active && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent-400" />}
+                {active && <span className="absolute inset-y-2.5 left-1 w-1 rounded-full bg-accent-500" />}
                 <Icon className={`h-4 w-4 ${active ? "text-accent-600" : "text-slate-500 group-hover:text-slate-700"}`} />
                 <span className="flex flex-col">
                   <span className="text-sm font-medium">{item.label}</span>
@@ -180,13 +180,10 @@ export default function HomePage() {
           </button>
         )}
 
-        <div className="mt-auto p-3">
-          <FpgaCard fpga={fpga} />
-        </div>
-      </aside>
+        </aside>
 
       {/* ---------- Main column ---------- */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Mobile header + nav */}
         <div className="border-b border-slate-900/[0.06] bg-white/90 backdrop-blur-xl lg:hidden">
           <div className="flex items-center justify-between gap-3 pr-4">
@@ -216,29 +213,32 @@ export default function HomePage() {
         </div>
 
         {/* Page header */}
-        <header className="sticky top-0 z-30 border-b border-slate-900/[0.06] bg-white/55 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <header className="glass-rail shrink-0">
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-7">
             <div className="min-w-0">
               <h1 className="text-lg font-semibold tracking-tight text-slate-900">{page.title}</h1>
               <p className="truncate text-xs text-slate-600">{page.subtitle}</p>
             </div>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-xs text-slate-500">
-                <span className="hidden sm:inline">Scope</span>
-                <select
-                  value={selectedDatasetId ?? ""}
-                  onChange={(e) => setSelectedDatasetId(e.target.value ? Number(e.target.value) : null)}
-                  className="field w-auto py-1.5 pr-8 text-xs"
-                  aria-label="Dataset scope for dashboard and jobs"
-                >
-                  <option value="">All datasets</option>
-                  {datasets.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      #{d.id} — {d.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
+                <span className="hidden text-xs font-medium text-slate-500 sm:inline">Scope</span>
+                <div className="relative">
+                  <select
+                    value={selectedDatasetId ?? ""}
+                    onChange={(e) => setSelectedDatasetId(e.target.value ? Number(e.target.value) : null)}
+                    className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
+                    aria-label="Dataset scope for dashboard and jobs"
+                  >
+                    <option value="">All datasets</option>
+                    {datasets.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        #{d.id} — {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+                </div>
+              </div>
               <div className="hidden lg:block">
                 <LinkPill fpga={fpga} />
               </div>
@@ -246,7 +246,7 @@ export default function HomePage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-6 sm:px-8">
+        <main className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 flex-col pt-4 lg:overflow-hidden">
           {tab === "overview" && <OverviewPage summary={summary} onNavigate={setTab} />}
           {tab === "datasets" && <DatasetsPage datasets={datasets} onRefresh={refreshAll} />}
           {tab === "inference" && (
@@ -259,13 +259,6 @@ export default function HomePage() {
           )}
           {tab === "results" && <ResultsPage datasets={datasets} summary={summary} />}
         </main>
-
-        <footer className="border-t border-slate-900/[0.06] bg-white/50 backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-5 py-3 text-2xs text-slate-500 sm:px-8">
-            <span>Xilinx Zynq-7000 XC7Z020 · PYNQ-Z2 · 48×48 INT8 CNN · WM-811K (9 classes)</span>
-            <span className="font-mono">Dataset → FastAPI → Object Storage → Batch Queue → PYNQ-Z2 Bridge → Dashboard</span>
-          </div>
-        </footer>
       </div>
     </div>
   );
@@ -273,13 +266,18 @@ export default function HomePage() {
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <div className={`flex items-center gap-3 ${compact ? "px-4 py-3" : "border-b border-slate-900/[0.06] px-5 py-5"}`}>
-      <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-accent-400/25 to-accent-600/10 text-accent-700 ring-1 ring-inset ring-accent-400/30">
-        <Cpu className="h-5 w-5" />
-      </div>
+    <div
+      className={
+        compact
+          ? "px-4 py-3"
+          : "border-b border-slate-300/80 px-5 py-4 shadow-[0_1px_0_rgba(255,255,255,0.85)]"
+      }
+    >
       <div className="min-w-0">
-        <div className="text-sm font-semibold tracking-tight text-slate-900">Wafer CNN Accelerator</div>
-        <div className="truncate font-mono text-2xs text-slate-500">XC7Z020 · INT8 · WM-811K</div>
+        <div className="text-base font-bold tracking-tight text-slate-900">FPGA CNN Accelerator</div>
+        <div className="mt-0.5 truncate font-mono text-2xs tracking-wide text-slate-500">
+          XC7Z020 · INT8 · WM-811K
+        </div>
       </div>
     </div>
   );
@@ -299,52 +297,12 @@ function LinkPill({ fpga, compact = false }: { fpga: FPGAStatus | null; compact?
     offline: compact ? "Mock mode" : "FPGA offline · mock mode",
   }[state];
   return (
-    <span className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${styles}`}>
+    <span className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-xs font-medium ring-1 ring-inset shadow-[0_1px_2px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.75)] ${styles}`}>
       <span className="relative flex h-2 w-2">
         {state === "online" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-hw-400 opacity-60" />}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${dot}`} />
       </span>
       {label}
     </span>
-  );
-}
-
-function FpgaCard({ fpga }: { fpga: FPGAStatus | null }) {
-  const rows: [string, string][] = fpga
-    ? [
-        ["Board", fpga.board],
-        ["Fabric clock", `${fpga.clock_mhz} MHz`],
-        ["Bitstream", fpga.bitstream_loaded ? "Loaded" : "Not loaded"],
-        ["Bridge", fpga.bridge_url.replace(/^https?:\/\//, "")],
-      ]
-    : [];
-  return (
-    <div className="rounded-lg border border-slate-900/[0.06] bg-white/70 p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="eyebrow">Hardware link</span>
-        <span
-          className={`h-2 w-2 rounded-full ${
-            !fpga ? "bg-slate-600" : fpga.connected ? "bg-hw-400" : "bg-mock-400"
-          }`}
-        />
-      </div>
-      {fpga ? (
-        <dl className="space-y-1">
-          {rows.map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between gap-2 text-2xs">
-              <dt className="text-slate-500">{k}</dt>
-              <dd className="truncate font-mono text-slate-700" title={v}>
-                {v}
-              </dd>
-            </div>
-          ))}
-          {!fpga.connected && fpga.error && (
-            <div className="pt-1 text-2xs text-mock-700">Bridge: {fpga.error}</div>
-          )}
-        </dl>
-      ) : (
-        <div className="text-2xs text-slate-500">Waiting for backend…</div>
-      )}
-    </div>
   );
 }

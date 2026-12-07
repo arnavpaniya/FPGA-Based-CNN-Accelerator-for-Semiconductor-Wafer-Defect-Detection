@@ -6,12 +6,10 @@
   color-scheme: light;
 }
 
-/* Light wash over the fab photo: strong enough for legible panels, light enough that the cleanroom shows through. */
+/* Crisp fab background visible directly behind floating instrument panels */
 body {
   background-color: #eef2f7;
-  background-image:
-    linear-gradient(to bottom right, rgba(241, 245, 249, 0.72) 0%, rgba(241, 245, 249, 0.5) 50%, rgba(241, 245, 249, 0.35) 100%),
-    url("/images/fab-bg.jpg");
+  background-image: url("/images/fab-bg.jpg");
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
@@ -22,42 +20,90 @@ body {
 }
 
 @layer components {
-  /* Surfaces: frosted glass so the background stays visible */
+  /* Skeuomorphic brushed-chassis rail & instrument panels */
+  .glass-rail {
+    @apply overflow-hidden rounded-3xl border border-slate-300/90;
+    background: linear-gradient(180deg, #f8fafc 0%, #e7edf5 100%);
+    box-shadow:
+      0 14px 28px -8px rgba(15, 23, 42, 0.28),
+      0 4px 10px rgba(15, 23, 42, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -2px 0 rgba(148, 163, 184, 0.35);
+  }
+
   .panel {
-    @apply rounded-xl border border-white/70 bg-white/75 shadow-panel backdrop-blur-md;
+    @apply overflow-hidden rounded-3xl border border-slate-300/90;
+    background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+    box-shadow:
+      0 12px 24px -8px rgba(15, 23, 42, 0.22),
+      0 3px 8px rgba(15, 23, 42, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -2px 0 rgba(148, 163, 184, 0.3);
   }
   .panel-header {
-    @apply flex items-center justify-between gap-3 border-b border-slate-900/[0.07] px-5 py-3.5;
+    @apply flex items-center justify-between gap-3 border-b border-slate-300/80 px-6 py-4;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(226, 232, 240, 0.45) 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
   }
   .panel-title {
     @apply text-sm font-semibold tracking-tight text-slate-900;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
   }
   .eyebrow {
     @apply text-2xs font-semibold uppercase tracking-[0.12em] text-slate-500;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
-  /* Form controls */
+  /* Recessed physical input wells */
   .field-label {
-    @apply mb-1.5 block text-xs font-medium text-slate-600;
+    @apply mb-1.5 block text-xs font-medium text-slate-700;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
   }
   .field {
-    @apply w-full rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/25 disabled:opacity-50;
+    @apply w-full rounded-xl border border-slate-300 bg-slate-100/95 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-accent-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent-500/25 disabled:opacity-50;
+    box-shadow:
+      inset 0 2px 5px rgba(15, 23, 42, 0.14),
+      0 1px 0 rgba(255, 255, 255, 0.95);
   }
 
-  /* Buttons */
+  /* Tactile push-buttons with physical bevels */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50 disabled:cursor-not-allowed disabled:opacity-45;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold transition active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50 disabled:cursor-not-allowed disabled:opacity-45;
   }
   .btn-primary {
-    @apply btn bg-accent-600 text-white shadow-sm hover:bg-accent-700;
+    @apply btn border border-accent-700 text-white;
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    text-shadow: 0 -1px 0 rgba(15, 23, 42, 0.35);
+    box-shadow:
+      0 3px 6px rgba(15, 23, 42, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -2px 0 rgba(15, 23, 42, 0.28);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
   }
   .btn-secondary {
-    @apply btn border border-slate-300 bg-white/80 text-slate-700 hover:border-slate-400 hover:bg-white;
+    @apply btn border border-slate-300 text-slate-800;
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -2px 0 rgba(148, 163, 184, 0.35);
+  }
+  .btn-secondary:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #edf2f7 100%);
   }
   .btn-sm {
-    @apply gap-1.5 rounded-md px-2.5 py-1 text-xs;
+    @apply gap-1.5 rounded-xl px-3 py-1.5 text-xs;
   }
   .btn-danger {
-    @apply btn border border-rose-300 bg-white/70 text-rose-700 hover:bg-rose-50;
+    @apply btn border border-rose-300 text-rose-800;
+    background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 2px 5px rgba(225, 29, 72, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -2px 0 rgba(244, 63, 94, 0.25);
   }
 }

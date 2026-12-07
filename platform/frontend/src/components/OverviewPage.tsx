@@ -53,11 +53,11 @@ export function OverviewPage({
   const jobPct = job && job.total_target > 0 ? (job.processed_count / job.total_target) * 100 : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       {/* Hardware transparency banner: always say where results came from */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border px-4 py-3 backdrop-blur-md ${
-          fpga.connected ? "border-hw-500/30 bg-white/80 shadow-panel" : "border-mock-500/40 bg-white/80 shadow-panel"
+        className={`panel flex shrink-0 flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-2.5 ${
+          fpga.connected ? "border-hw-500/40" : "border-mock-500/50"
         }`}
       >
         <div className="flex items-center gap-3">
@@ -155,10 +155,10 @@ export function OverviewPage({
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 xl:grid-cols-3">
         {/* Class distribution */}
-        <section className="panel xl:col-span-2">
-          <div className="panel-header">
+        <section className="panel flex min-h-0 flex-col xl:col-span-2">
+          <div className="panel-header shrink-0">
             <div>
               <h2 className="panel-title">Defect class distribution</h2>
               <p className="text-xs text-slate-500">WM-811K · 48×48 grayscale · quantized CNN output</p>
@@ -172,7 +172,7 @@ export function OverviewPage({
               <span className="font-mono text-xs text-slate-500">{classTotal.toLocaleString()} classified</span>
             )}
           </div>
-          <ul className="divide-y divide-slate-900/[0.04] px-5 py-2">
+          <ul className="min-h-0 flex-1 divide-y divide-slate-900/[0.04] overflow-y-auto px-5 py-2">
             {summary.class_distribution.map((cls) => {
               const pct = classTotal > 0 ? (cls.count / classTotal) * 100 : 0;
               const color = classColor(cls.name);
@@ -203,7 +203,7 @@ export function OverviewPage({
           </ul>
         </section>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-h-0 flex-col gap-5 overflow-y-auto">
           {/* Active job */}
           <section className="panel">
             <div className="panel-header">
