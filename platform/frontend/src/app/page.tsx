@@ -214,7 +214,7 @@ export default function HomePage() {
 
         {/* Page header */}
         <header className="glass-rail shrink-0">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-7">
             <div className="min-w-0">
               <h1 className="text-lg font-semibold tracking-tight text-slate-900">{page.title}</h1>
               <p className="truncate text-xs text-slate-600">{page.subtitle}</p>
@@ -246,7 +246,7 @@ export default function HomePage() {
           </div>
         </header>
 
-        <main className="mx-auto flex min-h-0 w-full max-w-[1400px] flex-1 flex-col pt-4 lg:overflow-hidden">
+        <main className="flex min-h-0 w-full flex-1 flex-col pt-4 lg:overflow-hidden">
           {tab === "overview" && <OverviewPage summary={summary} onNavigate={setTab} />}
           {tab === "datasets" && <DatasetsPage datasets={datasets} onRefresh={refreshAll} />}
           {tab === "inference" && (
@@ -275,9 +275,6 @@ function Brand({ compact = false }: { compact?: boolean }) {
     >
       <div className="min-w-0">
         <div className="text-base font-bold tracking-tight text-slate-900">FPGA CNN Accelerator</div>
-        <div className="mt-0.5 truncate font-mono text-2xs tracking-wide text-slate-500">
-          XC7Z020 · INT8 · WM-811K
-        </div>
       </div>
     </div>
   );

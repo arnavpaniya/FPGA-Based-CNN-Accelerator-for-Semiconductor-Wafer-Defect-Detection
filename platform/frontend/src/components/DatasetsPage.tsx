@@ -84,7 +84,7 @@ export function DatasetsPage({
       : 0;
 
   return (
-    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pr-1">
+    <div className="flex h-full min-h-0 flex-col gap-5">
       {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
@@ -226,21 +226,23 @@ export function DatasetsPage({
       </div>
 
       {/* Dataset list */}
-      <section className="panel overflow-hidden">
-        <div className="panel-header">
+      <section className="panel flex min-h-0 flex-1 flex-col">
+        <div className="panel-header shrink-0">
           <h2 className="panel-title">Managed datasets</h2>
           <span className="font-mono text-xs text-slate-500">
             {datasets.length} sets · {totalImages.toLocaleString()} imgs · {formatBytes(totalBytes)}
           </span>
         </div>
         {datasets.length === 0 ? (
-          <EmptyState
-            icon={<Database className="h-5 w-5" />}
-            title="No datasets yet"
-            hint="Create a dataset above, then upload a folder of wafer map images to start classifying."
-          />
+          <div className="flex flex-1 items-center justify-center">
+            <EmptyState
+              icon={<Database className="h-5 w-5" />}
+              title="No datasets yet"
+              hint="Create a dataset above, then upload a folder of wafer map images to start classifying."
+            />
+          </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-900/[0.06] bg-white/40">
                 <tr className="text-2xs uppercase tracking-wider text-slate-500">
