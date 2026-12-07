@@ -28,6 +28,7 @@ module.exports = {
       },
       fontFamily: {
         sans: [
+          "Affinik",
           "Inter",
           "ui-sans-serif",
           "system-ui",
