@@ -104,3 +104,27 @@ def test_inference_runner_retries_flaky_adapter():
     )
     assert errors == {}
     assert results[1].predicted_class == "Center"
+
+
+def test_wm811k_npy_and_folder_ground_truth():
+    with TestClient(app) as client:
+        ds_id = client.post("/api/datasets", json={"name": "wm811k-npy-test"}).json()["id"]
+        npy_arr = np.full((32, 32), 2, dtype=np.uint8)
+        buf = io.BytesIO()
+        np.save(buf, npy_arr, allow_pickle=False)
+
+        up = client.post(
+            f"/api/datasets/{ds_id}/upload-chunk",
+            files=[("files", ("WM811K/Edge-Ring/wafer_01.npy", buf.getvalue(), "application/octet-stream"))],
+        )
+        assert up.status_code == 200
+        assert up.json()["accepted"] == 1
+
+        imgs = client.get(f"/api/datasets/{ds_id}/images").json()["items"]
+        assert imgs[0]["ground_truth_label"] == "Edge-Ring"
+
+        raw_resp = client.get(f"/api/images/{imgs[0]['id']}/raw")
+        assert raw_resp.status_code == 200
+        assert raw_resp.headers["content-type"] == "image/png"
+
+        client.delete(f"/api/datasets/{ds_id}")

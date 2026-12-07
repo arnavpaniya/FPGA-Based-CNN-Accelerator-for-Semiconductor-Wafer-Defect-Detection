@@ -1,0 +1,2 @@
+PASS tb_accumulator (16 checks)
+tb/tb_accumulator.sv:144: $finish called at 156000 (1ps)

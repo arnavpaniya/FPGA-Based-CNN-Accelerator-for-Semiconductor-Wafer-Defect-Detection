@@ -1,16 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FolderUp, Plus, RotateCcw, Trash2, UploadCloud, HardDrive } from "lucide-react";
+import { Database, FolderUp, HardDrive, Plus, RotateCcw, Trash2, UploadCloud } from "lucide-react";
 import { platformClient, type ChunkUploadProgress } from "../lib/platformClient";
+import { formatBytes } from "../lib/waferClasses";
 import type { Dataset } from "../types";
-
-function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-  return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
-}
+import { EmptyState, ErrorBanner, ProgressBar, StatusPill } from "./ui";
 
 export function DatasetsPage({
   datasets,
@@ -31,6 +26,8 @@ export function DatasetsPage({
   const folderInputRef = useRef<HTMLInputElement>(null);
 
   const activeTargetId = selectedDatasetId ?? datasets[0]?.id ?? null;
+  const totalImages = datasets.reduce((acc, d) => acc + d.total_images, 0);
+  const totalBytes = datasets.reduce((acc, d) => acc + d.storage_bytes, 0);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -71,76 +68,93 @@ export function DatasetsPage({
     }
   }
 
+  async function runAction(fn: () => Promise<unknown>) {
+    setError(null);
+    try {
+      await fn();
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  const uploadPct =
+    uploadStats && uploadStats.totalChunks > 0
+      ? Math.round((uploadStats.chunksDone / uploadStats.totalChunks) * 100)
+      : 0;
+
   return (
     <div className="space-y-6">
-      {error && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-sm text-rose-200">
-          {error}
-        </div>
-      )}
+      {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
-      {/* Create Dataset + Chunked Upload */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <form
-          onSubmit={handleCreate}
-          className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4"
-        >
-          <h3 className="text-base font-semibold text-slate-100">Create New Dataset</h3>
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Dataset Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. WM-811K Batch 01"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-              required
-            />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        {/* Create dataset */}
+        <form onSubmit={handleCreate} className="panel lg:col-span-2">
+          <div className="panel-header">
+            <h2 className="panel-title">New dataset</h2>
+            <span className="eyebrow">Step 1</span>
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Description</label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional lot / wafer notes"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none"
-            />
+          <div className="space-y-4 p-5">
+            <div>
+              <label htmlFor="ds-name" className="field-label">
+                Dataset name
+              </label>
+              <input
+                id="ds-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. WM-811K Batch 01"
+                className="field"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="ds-desc" className="field-label">
+                Description <span className="text-slate-400">(optional)</span>
+              </label>
+              <input
+                id="ds-desc"
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Lot / wafer notes"
+                className="field"
+              />
+            </div>
+            <button type="submit" disabled={creating} className="btn-primary">
+              <Plus className="h-4 w-4" />
+              {creating ? "Creating…" : "Create dataset"}
+            </button>
           </div>
-          <button
-            type="submit"
-            disabled={creating}
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50"
-          >
-            <Plus className="h-4 w-4" />
-            {creating ? "Creating..." : "Create Dataset"}
-          </button>
         </form>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-100">
-              Chunked Bulk Upload (100,000+ Ready)
-            </h3>
-            <span className="text-xs text-slate-400">100 files/chunk</span>
+        {/* Chunked upload */}
+        <section className="panel lg:col-span-3">
+          <div className="panel-header">
+            <h2 className="panel-title">Bulk upload</h2>
+            <span className="eyebrow">Step 2 · 100 files / chunk</span>
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Target Dataset</label>
-            <select
-              value={activeTargetId ?? ""}
-              onChange={(e) => setSelectedDatasetId(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
-            >
-              {datasets.length === 0 && <option value="">Create a dataset first</option>}
-              {datasets.map((d) => (
-                <option key={d.id} value={d.id}>
-                  #{d.id} — {d.name} ({d.total_images.toLocaleString()} imgs)
-                </option>
-              ))}
-            </select>
-          </div>
+          <div className="space-y-4 p-5">
+            <div>
+              <label htmlFor="ds-target" className="field-label">
+                Target dataset
+              </label>
+              <select
+                id="ds-target"
+                value={activeTargetId ?? ""}
+                onChange={(e) => setSelectedDatasetId(Number(e.target.value))}
+                className="field"
+              >
+                {datasets.length === 0 && <option value="">Create a dataset first</option>}
+                {datasets.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    #{d.id} — {d.name} ({d.total_images.toLocaleString()} imgs)
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="flex flex-wrap gap-3">
             <input
               ref={fileInputRef}
               type="file"
@@ -159,133 +173,155 @@ export function DatasetsPage({
               onChange={(e) => handleChunkedUpload(e.target.files)}
             />
 
-            <button
-              type="button"
-              disabled={uploading || !activeTargetId}
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-slate-700 disabled:opacity-50"
-            >
-              <UploadCloud className="h-4 w-4 text-sky-400" />
-              Select Image Files
-            </button>
-
-            <button
-              type="button"
-              disabled={uploading || !activeTargetId}
-              onClick={() => folderInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-slate-700 disabled:opacity-50"
-            >
-              <FolderUp className="h-4 w-4 text-indigo-400" />
-              Upload Folder (100k+)
-            </button>
-          </div>
-
-          {uploadStats && (
-            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-2">
-              <div className="flex justify-between text-xs text-slate-300">
-                <span>
-                  Chunk {uploadStats.chunksDone} / {uploadStats.totalChunks}
-                </span>
-                <span>
-                  {uploadStats.uploadedFiles.toLocaleString()} / {uploadStats.totalFiles.toLocaleString()} uploaded
-                  {uploadStats.rejectedFiles > 0 ? ` (${uploadStats.rejectedFiles} skipped)` : ""}
-                </span>
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-slate-900/10 bg-white/40 px-4 py-6 text-center">
+              <UploadCloud className="h-7 w-7 text-accent-600" />
+              <div className="text-xs text-slate-600">
+                PNG, JPG, BMP, TIFF, WebP or <span className="font-mono">.npy</span> wafer maps · streams 100,000+ files
+                without loading them into memory
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full bg-sky-500 transition-all"
-                  style={{
-                    width: `${Math.round((uploadStats.chunksDone / uploadStats.totalChunks) * 100)}%`,
-                  }}
-                />
+              <div className="flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  disabled={uploading || !activeTargetId}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="btn-secondary"
+                >
+                  <UploadCloud className="h-4 w-4 text-accent-600" />
+                  Select image files
+                </button>
+                <button
+                  type="button"
+                  disabled={uploading || !activeTargetId}
+                  onClick={() => folderInputRef.current?.click()}
+                  className="btn-secondary"
+                >
+                  <FolderUp className="h-4 w-4 text-accent-600" />
+                  Upload folder
+                </button>
               </div>
             </div>
-          )}
-        </div>
+
+            {uploadStats && (
+              <div className="space-y-2 rounded-lg border border-slate-900/[0.06] bg-white/60 p-3">
+                <div className="flex justify-between font-mono text-xs text-slate-600">
+                  <span>
+                    {uploading ? "Uploading" : "Done"} · chunk {uploadStats.chunksDone}/{uploadStats.totalChunks}
+                  </span>
+                  <span>
+                    <span className="text-slate-800">{uploadStats.uploadedFiles.toLocaleString()}</span> /{" "}
+                    {uploadStats.totalFiles.toLocaleString()} files
+                    {uploadStats.rejectedFiles > 0 && (
+                      <span className="text-mock-700"> · {uploadStats.rejectedFiles} skipped</span>
+                    )}
+                  </span>
+                </div>
+                <ProgressBar value={uploadPct} tone={uploading ? "accent" : "hw"} />
+              </div>
+            )}
+          </div>
+        </section>
       </div>
 
-      {/* Dataset List */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
-        <div className="border-b border-slate-800 px-5 py-3.5 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-slate-100">Managed Datasets</h3>
-          <span className="text-xs text-slate-400">{datasets.length} datasets</span>
+      {/* Dataset list */}
+      <section className="panel overflow-hidden">
+        <div className="panel-header">
+          <h2 className="panel-title">Managed datasets</h2>
+          <span className="font-mono text-xs text-slate-500">
+            {datasets.length} sets · {totalImages.toLocaleString()} imgs · {formatBytes(totalBytes)}
+          </span>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase text-slate-400">
-              <tr>
-                <th className="px-5 py-3">Dataset</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Images</th>
-                <th className="px-5 py-3">Processed</th>
-                <th className="px-5 py-3">Storage</th>
-                <th className="px-5 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800">
-              {datasets.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-500">
-                    No datasets created yet. Create one above and upload wafer images.
-                  </td>
+        {datasets.length === 0 ? (
+          <EmptyState
+            icon={<Database className="h-5 w-5" />}
+            title="No datasets yet"
+            hint="Create a dataset above, then upload a folder of wafer map images to start classifying."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-900/[0.06] bg-white/40">
+                <tr className="text-2xs uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-2.5 font-semibold">Dataset</th>
+                  <th className="px-5 py-2.5 font-semibold">Status</th>
+                  <th className="px-5 py-2.5 text-right font-semibold">Images</th>
+                  <th className="w-56 px-5 py-2.5 font-semibold">Processed</th>
+                  <th className="px-5 py-2.5 text-right font-semibold">Storage</th>
+                  <th className="px-5 py-2.5 text-right font-semibold">Actions</th>
                 </tr>
-              ) : (
-                datasets.map((d) => (
-                  <tr key={d.id} className="hover:bg-slate-800/40">
-                    <td className="px-5 py-3.5">
-                      <div className="font-medium text-slate-100">{d.name}</div>
-                      {d.description && <div className="text-xs text-slate-400">{d.description}</div>}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-200">
-                        {d.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-slate-200">
-                      {d.total_images.toLocaleString()}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-slate-300">
-                      {d.processed_images.toLocaleString()}
-                    </td>
-                    <td className="px-5 py-3.5 text-slate-300">
-                      <span className="inline-flex items-center gap-1.5">
-                        <HardDrive className="h-3.5 w-3.5 text-slate-400" />
-                        {formatBytes(d.storage_bytes)}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-right space-x-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await platformClient.resetDataset(d.id);
-                          onRefresh();
-                        }}
-                        title="Reset & restart processing"
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Reset
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await platformClient.deleteDataset(d.id);
-                          onRefresh();
-                        }}
-                        title="Delete dataset"
-                        className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-950/50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              </thead>
+              <tbody className="divide-y divide-slate-900/[0.04]">
+                {datasets.map((d) => {
+                  const pct = d.total_images > 0 ? (d.processed_images / d.total_images) * 100 : 0;
+                  return (
+                    <tr key={d.id} className="transition hover:bg-slate-900/[0.02]">
+                      <td className="px-5 py-3">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-mono text-2xs text-slate-400">#{d.id}</span>
+                          <span className="font-medium text-slate-900">{d.name}</span>
+                        </div>
+                        {d.description && <div className="text-xs text-slate-500">{d.description}</div>}
+                      </td>
+                      <td className="px-5 py-3">
+                        <StatusPill status={d.status} />
+                      </td>
+                      <td className="px-5 py-3 text-right font-mono text-slate-800 tabular-nums">
+                        {d.total_images.toLocaleString()}
+                      </td>
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex-1">
+                            <ProgressBar size="sm" value={pct} tone={pct >= 100 ? "hw" : "accent"} />
+                          </div>
+                          <span className="w-20 text-right font-mono text-xs text-slate-600 tabular-nums">
+                            {d.processed_images.toLocaleString()}
+                            {d.failed_images > 0 && <span className="text-rose-700"> ·{d.failed_images}✕</span>}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3 text-right text-slate-600">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+                          <HardDrive className="h-3.5 w-3.5 text-slate-400" />
+                          {formatBytes(d.storage_bytes)}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3 text-right">
+                        <div className="inline-flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => runAction(() => platformClient.resetDataset(d.id))}
+                            title="Clear predictions and restart processing"
+                            className="btn-secondary btn-sm"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Reset
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  `Delete dataset "${d.name}" and its ${d.total_images.toLocaleString()} images? This cannot be undone.`
+                                )
+                              ) {
+                                runAction(() => platformClient.deleteDataset(d.id));
+                              }
+                            }}
+                            title="Delete dataset"
+                            className="btn-danger btn-sm"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

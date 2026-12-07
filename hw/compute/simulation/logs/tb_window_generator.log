@@ -1,0 +1,12 @@
+Testing minimum width (3)
+  frame width=3 height=4: PASS (2 windows, 1 simultaneous transfers)
+Testing typical width, row boundaries, and input backpressure
+  frame width=7 height=5: PASS (15 windows, 14 simultaneous transfers)
+Testing maximum width (48)
+  frame width=48 height=4: PASS (92 windows, 91 simultaneous transfers)
+Testing frame restart after clear
+  frame width=5 height=4: PASS (6 windows, 5 simultaneous transfers)
+Testing frame restart after reset
+  frame width=6 height=4: PASS (8 windows, 7 simultaneous transfers)
+PASS: tb_window_generator completed all checks
+tb/tb_window_generator.sv:360: $finish called at 1826000 (1ps)

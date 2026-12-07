@@ -2,190 +2,270 @@
 
 import {
   Activity,
+  AlertTriangle,
   CheckCircle2,
-  Clock,
   Cpu,
   Database,
-  Layers,
-  AlertTriangle,
+  FlaskConical,
   Gauge,
+  Layers,
+  PlayCircle,
 } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  CartesianGrid,
-  Cell,
-} from "recharts";
 import type { DashboardSummary } from "../types";
+import { CLASS_DESCRIPTIONS, classColor, formatDuration, isWaferClass } from "../lib/waferClasses";
+import { ModeBadge, ProgressBar, StatusPill, WaferGlyph } from "./ui";
 
-const CLASS_COLORS = [
-  "#64748b",
-  "#38bdf8",
-  "#818cf8",
-  "#a78bfa",
-  "#f472b6",
-  "#fb7185",
-  "#fb923c",
-  "#facc15",
-  "#ef4444",
-];
+type NavTarget = "overview" | "datasets" | "inference" | "results";
 
-function formatDuration(ms: number): string {
-  if (ms < 1000) return `${ms.toFixed(0)} ms`;
-  const s = ms / 1000;
-  if (s < 60) return `${s.toFixed(2)} s`;
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${m}m ${rem.toFixed(1)}s`;
-}
-
-export function OverviewPage({ summary }: { summary: DashboardSummary | null }) {
+export function OverviewPage({
+  summary,
+  onNavigate,
+}: {
+  summary: DashboardSummary | null;
+  onNavigate?: (tab: NavTarget) => void;
+}) {
   if (!summary) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-8 text-center text-slate-400">
-        Loading dashboard telemetry...
+      <div className="space-y-6" aria-busy="true">
+        <div className="panel h-16 animate-pulse" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="panel h-28 animate-pulse" />
+          ))}
+        </div>
+        <div className="panel flex h-72 items-center justify-center text-sm text-slate-500">
+          Loading dashboard telemetry…
+        </div>
       </div>
     );
   }
 
   const fpga = summary.fpga_status;
-  const hasMockOnly =
-    summary.mode_breakdown.software_mock > 0 && summary.mode_breakdown.fpga_pynq_z2 === 0;
+  const { fpga_pynq_z2: hwCount, software_mock: mockCount } = summary.mode_breakdown;
+  const hasMockOnly = mockCount > 0 && hwCount === 0;
+  const modeTotal = hwCount + mockCount;
+  const outcomes = summary.successful_inferences + summary.failed_inferences;
+  const successRate = outcomes > 0 ? (summary.successful_inferences / outcomes) * 100 : null;
+  const throughput = summary.avg_latency_ms > 0 ? 1000 / summary.avg_latency_ms : null;
+  const classTotal = summary.class_distribution.reduce((acc, c) => acc + c.count, 0);
+  const maxClass = Math.max(1, ...summary.class_distribution.map((c) => c.count));
+  const job = summary.active_job;
+  const jobPct = job && job.total_target > 0 ? (job.processed_count / job.total_target) * 100 : 0;
 
   return (
     <div className="space-y-6">
-      {/* Mode / Hardware Transparency Banner (Rule 8) */}
+      {/* Hardware transparency banner: always say where results came from */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 ${
-          fpga.connected
-            ? "border-emerald-500/40 bg-emerald-950/30"
-            : "border-amber-500/40 bg-amber-950/25"
+        className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border px-4 py-3 backdrop-blur-md ${
+          fpga.connected ? "border-hw-500/30 bg-white/80 shadow-panel" : "border-mock-500/40 bg-white/80 shadow-panel"
         }`}
       >
         <div className="flex items-center gap-3">
-          <Cpu className={`h-5 w-5 ${fpga.connected ? "text-emerald-400" : "text-amber-400"}`} />
+          <div
+            className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+              fpga.connected ? "bg-hw-500/15 text-hw-700" : "bg-mock-500/15 text-mock-700"
+            }`}
+          >
+            {fpga.connected ? <Cpu className="h-4 w-4" /> : <FlaskConical className="h-4 w-4" />}
+          </div>
           <div>
-            <div className="text-sm font-semibold text-slate-100">
+            <div className="text-sm font-medium text-slate-900">
               {fpga.connected
-                ? `PYNQ-Z2 FPGA Connected (${fpga.board} @ ${fpga.clock_mhz} MHz)`
-                : `PYNQ-Z2 FPGA Bridge Offline (${fpga.bridge_url})`}
+                ? `PYNQ-Z2 connected · ${fpga.board} @ ${fpga.clock_mhz} MHz`
+                : `PYNQ-Z2 bridge offline · ${fpga.bridge_url}`}
             </div>
-            <div className="text-xs text-slate-300">
+            <div className="text-xs text-slate-600">
               {hasMockOnly
-                ? "Current results were generated using Software Mock Test Mode (not real FPGA hardware)."
-                : `Hardware FPGA predictions: ${summary.mode_breakdown.fpga_pynq_z2.toLocaleString()} | Software Mock predictions: ${summary.mode_breakdown.software_mock.toLocaleString()}`}
+                ? "Current results were generated in Software Mock Test Mode, not on FPGA hardware."
+                : `Hardware FPGA predictions: ${hwCount.toLocaleString()} · Software mock predictions: ${mockCount.toLocaleString()}`}
             </div>
           </div>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-medium ${
-            fpga.connected
-              ? "bg-emerald-500/20 text-emerald-300"
-              : "bg-amber-500/20 text-amber-300"
+          className={`rounded-full px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider ${
+            fpga.connected ? "bg-hw-500/15 text-hw-700" : "bg-mock-500/15 text-mock-700"
           }`}
         >
-          {fpga.connected ? (fpga.bitstream_loaded ? "Bitstream Loaded" : "Bridge Ready") : "Mock Fallback Available"}
+          {fpga.connected ? (fpga.bitstream_loaded ? "Bitstream loaded" : "Bridge ready") : "Mock fallback available"}
         </span>
       </div>
 
-      {/* KPI Grid */}
+      {/* KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          icon={<Database className="h-5 w-5 text-sky-400" />}
-          label="Total Images Uploaded"
+          icon={<Database className="h-4 w-4" />}
+          label="Images uploaded"
           value={summary.total_uploaded.toLocaleString()}
-          sub={`${summary.pending_processing.toLocaleString()} pending`}
+          foot={
+            <span>
+              <span className="text-slate-700">{summary.pending_processing.toLocaleString()}</span> pending
+            </span>
+          }
         />
         <KpiCard
-          icon={<Layers className="h-5 w-5 text-indigo-400" />}
-          label="Total Images Processed"
+          icon={<Layers className="h-4 w-4" />}
+          label="Images processed"
           value={summary.total_processed.toLocaleString()}
-          sub={`${summary.progress_pct}% complete`}
+          foot={
+            <div className="flex items-center gap-2">
+              <div className="flex-1">
+                <ProgressBar size="sm" value={summary.progress_pct} />
+              </div>
+              <span className="font-mono text-slate-700">{summary.progress_pct}%</span>
+            </div>
+          }
         />
         <KpiCard
-          icon={<CheckCircle2 className="h-5 w-5 text-emerald-400" />}
-          label="Successful / Failed"
-          value={`${summary.successful_inferences.toLocaleString()} / ${summary.failed_inferences.toLocaleString()}`}
-          sub="Inference outcomes"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+          label="Successful / failed"
+          value={
+            <>
+              {summary.successful_inferences.toLocaleString()}
+              <span className="text-slate-400"> / </span>
+              <span className={summary.failed_inferences > 0 ? "text-rose-700" : ""}>
+                {summary.failed_inferences.toLocaleString()}
+              </span>
+            </>
+          }
+          foot={
+            successRate != null ? (
+              <span>
+                <span className="text-hw-700">{successRate.toFixed(1)}%</span> success rate
+              </span>
+            ) : (
+              "No inference outcomes yet"
+            )
+          }
         />
         <KpiCard
-          icon={<Gauge className="h-5 w-5 text-amber-400" />}
-          label="Avg Inference Latency"
-          value={`${summary.avg_latency_ms.toFixed(2)} ms`}
-          sub={`Total time: ${formatDuration(summary.total_processing_time_ms)}`}
+          icon={<Gauge className="h-4 w-4" />}
+          label="Avg inference latency"
+          value={
+            <>
+              {summary.avg_latency_ms.toFixed(2)}
+              <span className="ml-1 text-base font-medium text-slate-500">ms</span>
+            </>
+          }
+          foot={
+            <span>
+              {throughput != null ? `≈ ${Math.round(throughput).toLocaleString()} img/s · ` : ""}
+              total {formatDuration(summary.total_processing_time_ms)}
+            </span>
+          }
         />
       </div>
 
-      {/* Processing Progress */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-        <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="flex items-center gap-2 font-medium text-slate-200">
-            <Activity className="h-4 w-4 text-sky-400" />
-            Overall Processing Progress
-          </span>
-          <span className="font-mono text-slate-300">
-            {summary.total_processed.toLocaleString()} / {summary.total_uploaded.toLocaleString()} ({summary.progress_pct}%)
-          </span>
-        </div>
-        <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300"
-            style={{ width: `${Math.min(100, summary.progress_pct)}%` }}
-          />
-        </div>
-        {summary.active_job && (
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-400">
-            <span className="flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5 text-sky-400" />
-              Active Job #{summary.active_job.id} ({summary.active_job.status.toUpperCase()})
-            </span>
-            <span>Mode: {summary.active_job.inference_mode}</span>
-            {summary.active_job.current_filename && (
-              <span className="truncate max-w-xs">Current: {summary.active_job.current_filename}</span>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        {/* Class distribution */}
+        <section className="panel xl:col-span-2">
+          <div className="panel-header">
+            <div>
+              <h2 className="panel-title">Defect class distribution</h2>
+              <p className="text-xs text-slate-500">WM-811K · 48×48 grayscale · quantized CNN output</p>
+            </div>
+            {summary.failed_inferences > 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/10 px-2 py-1 text-2xs font-medium text-rose-700">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                {summary.failed_inferences.toLocaleString()} failed / unclassified
+              </span>
+            ) : (
+              <span className="font-mono text-xs text-slate-500">{classTotal.toLocaleString()} classified</span>
             )}
           </div>
-        )}
-      </div>
+          <ul className="divide-y divide-slate-900/[0.04] px-5 py-2">
+            {summary.class_distribution.map((cls) => {
+              const pct = classTotal > 0 ? (cls.count / classTotal) * 100 : 0;
+              const color = classColor(cls.name);
+              return (
+                <li key={cls.name} className="grid grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-4 py-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <WaferGlyph name={cls.name} size={22} />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm text-slate-800">{cls.name}</div>
+                      <div className="truncate text-2xs text-slate-500">
+                        {isWaferClass(cls.name) ? CLASS_DESCRIPTIONS[cls.name] : ""}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-900/[0.04]">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${(cls.count / maxClass) * 100}%`, backgroundColor: color }}
+                    />
+                  </div>
+                  <div className="w-24 text-right font-mono text-xs tabular-nums">
+                    <span className="text-slate-800">{cls.count.toLocaleString()}</span>
+                    <span className="ml-2 text-slate-500">{pct.toFixed(1)}%</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
-      {/* Class Distribution Chart */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-semibold text-slate-100">9-Class Wafer Defect Distribution</h3>
-            <p className="text-xs text-slate-400">WM-811K 48×48 grayscale quantized CNN output classes</p>
-          </div>
-          {summary.failed_inferences > 0 && (
-            <span className="flex items-center gap-1.5 rounded-md bg-rose-500/15 px-2.5 py-1 text-xs text-rose-300">
-              <AlertTriangle className="h-3.5 w-3.5" />
-              {summary.failed_inferences} failed/unclassified
-            </span>
-          )}
-        </div>
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={summary.class_distribution} margin={{ top: 10, right: 16, left: 0, bottom: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
-              <YAxis stroke="#94a3b8" fontSize={12} allowDecimals={false} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#0f172a",
-                  borderColor: "#334155",
-                  borderRadius: "8px",
-                  color: "#f1f5f9",
-                }}
-              />
-              <Bar dataKey="count" radius={[6, 6, 0, 0]}>
-                {summary.class_distribution.map((_, idx) => (
-                  <Cell key={idx} fill={CLASS_COLORS[idx % CLASS_COLORS.length]} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="flex flex-col gap-6">
+          {/* Active job */}
+          <section className="panel">
+            <div className="panel-header">
+              <h2 className="panel-title flex items-center gap-2">
+                <Activity className="h-4 w-4 text-accent-600" />
+                Active job
+              </h2>
+              {job && <StatusPill status={job.status} />}
+            </div>
+            {job ? (
+              <div className="space-y-3 p-5">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-mono text-sm text-slate-900">Job #{job.id}</span>
+                  <ModeBadge mode={job.inference_mode} />
+                </div>
+                <ProgressBar value={jobPct} />
+                <div className="flex justify-between font-mono text-xs text-slate-600">
+                  <span>
+                    {job.processed_count.toLocaleString()} / {job.total_target.toLocaleString()}
+                  </span>
+                  <span>{jobPct.toFixed(0)}%</span>
+                </div>
+                {job.current_filename && (
+                  <div className="truncate rounded-md bg-white/70 px-2.5 py-1.5 font-mono text-2xs text-slate-600">
+                    → {job.current_filename}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3 p-5 text-sm text-slate-600">
+                <p>No job is running. Queue a batch to classify pending wafers.</p>
+                {onNavigate && (
+                  <button type="button" onClick={() => onNavigate("inference")} className="btn-secondary btn-sm">
+                    <PlayCircle className="h-3.5 w-3.5 text-accent-600" />
+                    Go to inference
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* Execution mix */}
+          <section className="panel">
+            <div className="panel-header">
+              <h2 className="panel-title">Execution target mix</h2>
+              <span className="font-mono text-xs text-slate-500">{modeTotal.toLocaleString()} preds</span>
+            </div>
+            <div className="space-y-4 p-5">
+              <div className="flex h-2.5 overflow-hidden rounded-full bg-slate-900/[0.05]">
+                {modeTotal > 0 && (
+                  <>
+                    <div className="h-full bg-hw-400" style={{ width: `${(hwCount / modeTotal) * 100}%` }} />
+                    <div className="h-full bg-mock-400" style={{ width: `${(mockCount / modeTotal) * 100}%` }} />
+                  </>
+                )}
+              </div>
+              <dl className="grid grid-cols-2 gap-3">
+                <MixStat color="bg-hw-400" label="FPGA PYNQ-Z2" value={hwCount} total={modeTotal} />
+                <MixStat color="bg-mock-400" label="Software mock" value={mockCount} total={modeTotal} />
+              </dl>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -196,21 +276,40 @@ function KpiCard({
   icon,
   label,
   value,
-  sub,
+  foot,
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
-  sub: string;
+  value: React.ReactNode;
+  foot: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-slate-800/90 bg-slate-900/75 p-4 shadow-sm backdrop-blur">
+    <div className="panel p-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-wider text-slate-400">{label}</span>
-        {icon}
+        <span className="eyebrow">{label}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent-500/10 text-accent-600">{icon}</span>
       </div>
-      <div className="mt-2 text-2xl font-bold tracking-tight text-slate-100 tabular-nums">{value}</div>
-      <div className="mt-1 text-xs text-slate-400">{sub}</div>
+      <div className="mt-2 font-mono text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </div>
+      <div className="mt-2 text-xs text-slate-500">{foot}</div>
+    </div>
+  );
+}
+
+function MixStat({ color, label, value, total }: { color: string; label: string; value: number; total: number }) {
+  return (
+    <div>
+      <dt className="flex items-center gap-1.5 text-2xs text-slate-500">
+        <span className={`h-2 w-2 rounded-sm ${color}`} />
+        {label}
+      </dt>
+      <dd className="mt-0.5 font-mono text-sm text-slate-800">
+        {value.toLocaleString()}
+        <span className="ml-1.5 text-xs text-slate-500">
+          {total > 0 ? `${((value / total) * 100).toFixed(0)}%` : "—"}
+        </span>
+      </dd>
     </div>
   );
 }

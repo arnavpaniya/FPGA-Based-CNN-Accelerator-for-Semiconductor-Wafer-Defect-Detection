@@ -1,3 +1,3 @@
 === tb_ping_pong_controller ===
 PASS: tb_ping_pong_controller (11 checks)
-testbench/tb_ping_pong_controller.sv:145: $finish called at 380000 (1ps)
+tb/tb_ping_pong_controller.sv:145: $finish called at 380000 (1ps)

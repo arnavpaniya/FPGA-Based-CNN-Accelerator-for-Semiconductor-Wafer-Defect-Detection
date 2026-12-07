@@ -581,16 +581,17 @@ The final accelerator will be validated against the trained PyTorch reference mo
 
 ## Architecture freeze checklist
 
-Before freezing the RTL datapath, confirm the following from the actual PyTorch model and export metadata:
+Verified against [`model/exports/wafer_dsc_fpga_hw_v1/model_config.json`](model/exports/wafer_dsc_fpga_hw_v1/model_config.json), [`memory_map.json`](model/exports/wafer_dsc_fpga_hw_v1/memory_map.json), and [`classes.txt`](model/exports/wafer_dsc_fpga_hw_v1/classes.txt):
 
-- [ ] Input dimensions, channels, data type and preprocessing.
-- [ ] Exact layer sequence and operator types.
-- [ ] Input/output shape and channel count for every layer.
-- [ ] Kernel size, stride, padding and channel multiplier.
-- [ ] Activation and pooling type for each layer.
-- [ ] Weight and bias values and formats.
-- [ ] Input/output scales, zero-points, requantization multipliers and shifts.
-- [ ] Rounding and saturation rules.
-- [ ] Class count and class-index-to-label mapping.
-- [ ] Required feature-map and weight memory capacity.
-- [ ] Accumulator range and selected MAC-lane count.
+- [x] **Input dimensions, channels, data type and preprocessing:** `[1, 48, 48]`, observed values `[0, 1, 2]`, `normalization: none`, quantized `signed_int8` (`scale = 0.0157480315`, `zero_point = 0`).
+- [x] **Exact layer sequence and operator types:** `DW1 -> PW1 -> ReLU -> MaxPool -> DW2 -> PW2 -> ReLU -> MaxPool -> DW3 -> PW3 -> ReLU -> MaxPool -> Flatten -> FC1 -> ReLU -> FC2 -> Argmax` (`299,379` total parameters).
+- [x] **Input/output shape and channel count for every layer:**
+  `dw1` (`1x48x48 -> 1x48x48`), `pw1+pool` (`1x48x48 -> 16x48x48 -> 16x24x24`), `dw2` (`16x24x24 -> 16x24x24`), `pw2+pool` (`16x24x24 -> 32x24x24 -> 32x12x12`), `dw3` (`32x12x12 -> 32x12x12`), `pw3+pool` (`32x12x12 -> 64x12x12 -> 64x6x6`), `Flatten` (`2304`), `fc1` (`2304 -> 128`), `fc2` (`128 -> 9`).
+- [x] **Kernel size, stride, padding and channel multiplier:** `dw1..3` = `3x3`, `padding=1`, `stride=1`, `groups=in_channels` (multiplier `1`); `pw1..3` = `1x1`, `padding=0`, `stride=1`, `groups=1`.
+- [x] **Activation and pooling type for each layer:** `ReLU` after `pw1`, `pw2`, `pw3`, `fc1`; `2x2` `MaxPool` (`pool_after=true`) after `pw1`, `pw2`, `pw3`.
+- [x] **Weight and bias values and formats:** `signed_INT8_twos_complement` (`299,081` weight bytes in `weights_hw_tiled_int8.mem`, `298` bias bytes in `biases_int8.mem`).
+- [x] **Input/output scales, zero-points, requantization multipliers and shifts:** Symmetric (`zero_point=0`), unsigned 32-bit `Q30` multipliers (`requant_shift=30`, `16` words in `requant_q30.mem`: `MAC_M` then `BIAS_M` per layer).
+- [x] **Rounding and saturation rules:** `round_even((acc * MAC_M + bias_q * BIAS_M) / 2^30)` in `signed_INT64`, `round_to_nearest_even`, saturated to `signed_INT8` (zero-skipping on `dw1..pw3` when `signed_INT8_activation == 0`; `fc2` outputs common-scale Q30 scores for `argmax`).
+- [x] **Class count and class-index-to-label mapping:** `9` classes — `0: none`, `1: Center`, `2: Edge-Loc`, `3: Edge-Ring`, `4: Loc`, `5: Scratch`, `6: Random`, `7: Donut`, `8: Near-full`.
+- [x] **Required feature-map and weight memory capacity:** `299,081` B weights (`fc1` = `294,912` B), `298` B biases, `64` B Q30 multipliers; peak active feature-map tensor `pw1` = `36,864` B (`16x48x48`, pooled to `9,216` B).
+- [x] **Accumulator range and selected MAC-lane count:** `signed_INT32` accumulator (max worst-case bound `37,161,216` on `fc1`), `signed_INT64` requant intermediate, **`4` MAC lanes** on `pw1`, `pw2`, `pw3`, and `fc1` (4-byte reads, lane 0 in `[7:0]`).

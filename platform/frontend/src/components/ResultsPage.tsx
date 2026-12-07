@@ -1,22 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { ChevronLeft, ChevronRight, ImageOff, Search, X } from "lucide-react";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { platformClient } from "../lib/platformClient";
+import { classColor } from "../lib/waferClasses";
 import { WAFER_CLASSES, type DashboardSummary, type Dataset, type WaferImageItem } from "../types";
+import { ClassBadge, EmptyState, ModeBadge, StatusPill, WaferGlyph } from "./ui";
 
-const COLORS = [
-  "#64748b",
-  "#38bdf8",
-  "#818cf8",
-  "#a78bfa",
-  "#f472b6",
-  "#fb7185",
-  "#fb923c",
-  "#facc15",
-  "#ef4444",
-];
+const PAGE_SIZE = 24;
 
 export function ResultsPage({
   datasets,
@@ -47,7 +39,7 @@ export function ResultsPage({
       .listImages({
         datasetId: activeDsId,
         page,
-        pageSize: 24,
+        pageSize: PAGE_SIZE,
         status: statusFilter || undefined,
         predictedClass: classFilter || undefined,
         search: search.trim() || undefined,
@@ -64,98 +56,149 @@ export function ResultsPage({
     };
   }, [activeDsId, page, statusFilter, classFilter, search, summary?.total_processed]);
 
-  const nonZeroClasses = (summary?.class_distribution ?? []).filter((c) => c.count > 0);
-  const totalPages = Math.max(1, Math.ceil(total / 24));
+  useEffect(() => {
+    if (!inspected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setInspected(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [inspected]);
+
+  const distribution = summary?.class_distribution ?? WAFER_CLASSES.map((n) => ({ name: n, count: 0 }));
+  const nonZeroClasses = distribution.filter((c) => c.count > 0);
+  const classTotal = distribution.reduce((acc, c) => acc + c.count, 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const hasFilters = !!(statusFilter || classFilter || search);
 
   return (
     <div className="space-y-6">
-      {/* Summary & Pie Chart */}
+      {/* Class summary */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 lg:col-span-2">
-          <h3 className="mb-3 text-base font-semibold text-slate-100">Predictions per Defect Class</h3>
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
-            {(summary?.class_distribution ?? WAFER_CLASSES.map((n) => ({ name: n, count: 0 }))).map(
-              (cls, idx) => (
+        <section className="panel lg:col-span-2">
+          <div className="panel-header">
+            <div>
+              <h2 className="panel-title">Predictions per defect class</h2>
+              <p className="text-xs text-slate-500">Click a class to filter the gallery</p>
+            </div>
+            {classFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setClassFilter("");
+                  setPage(1);
+                }}
+                className="btn-secondary btn-sm"
+              >
+                <X className="h-3.5 w-3.5" />
+                Clear class
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-3 xl:grid-cols-5">
+            {distribution.map((cls) => {
+              const active = classFilter === cls.name;
+              const color = classColor(cls.name);
+              return (
                 <button
                   key={cls.name}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
-                    setClassFilter(classFilter === cls.name ? "" : cls.name);
+                    setClassFilter(active ? "" : cls.name);
                     setPage(1);
                   }}
-                  className={`rounded-lg border p-3 text-left transition ${
-                    classFilter === cls.name
-                      ? "border-sky-500 bg-sky-950/40"
-                      : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
-                  }`}
+                  className={`group flex items-center gap-2.5 rounded-lg border p-2.5 text-left transition ${
+                    active ? "bg-slate-900/[0.06]" : "border-slate-900/[0.06] bg-white/40 hover:border-slate-900/15"
+                  } ${cls.count === 0 && !active ? "opacity-55" : ""}`}
+                  style={active ? { borderColor: color } : undefined}
                 >
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                    <span
-                      className="inline-block h-2 w-2 rounded-full"
-                      style={{ backgroundColor: COLORS[idx % COLORS.length] }}
-                    />
-                    {cls.name}
-                  </div>
-                  <div className="mt-1 font-mono text-lg font-bold text-slate-100">
-                    {cls.count.toLocaleString()}
+                  <WaferGlyph name={cls.name} size={28} />
+                  <div className="min-w-0">
+                    <div className="truncate text-xs text-slate-600">{cls.name}</div>
+                    <div className="font-mono text-base font-semibold text-slate-900 tabular-nums">
+                      {cls.count.toLocaleString()}
+                    </div>
                   </div>
                 </button>
-              )
-            )}
+              );
+            })}
           </div>
-        </div>
+        </section>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-          <h3 className="mb-2 text-base font-semibold text-slate-100">Class Share</h3>
-          <div className="h-52 w-full">
-            {nonZeroClasses.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-xs text-slate-500">
-                No predictions recorded yet
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={nonZeroClasses}
-                    dataKey="count"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={38}
-                    outerRadius={68}
-                  >
-                    {nonZeroClasses.map((entry, idx) => (
-                      <Cell
-                        key={entry.name}
-                        fill={COLORS[WAFER_CLASSES.indexOf(entry.name as (typeof WAFER_CLASSES)[number]) % COLORS.length] || COLORS[idx % COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#0f172a",
-                      borderColor: "#334155",
-                      borderRadius: "8px",
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: "11px" }} />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
+        <section className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">Class share</h2>
+            <span className="font-mono text-xs text-slate-500">{classTotal.toLocaleString()} total</span>
           </div>
-        </div>
+          {nonZeroClasses.length === 0 ? (
+            <div className="flex h-56 items-center justify-center text-xs text-slate-500">No predictions recorded yet</div>
+          ) : (
+            <div className="flex items-center gap-4 p-4">
+              <div className="relative h-44 w-44 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={nonZeroClasses}
+                      dataKey="count"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={52}
+                      outerRadius={80}
+                      paddingAngle={1.5}
+                      stroke="none"
+                    >
+                      {nonZeroClasses.map((entry) => (
+                        <Cell key={entry.name} fill={classColor(entry.name)} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#ffffff",
+                        border: "1px solid rgba(15,23,42,0.12)",
+                        borderRadius: "8px",
+                        fontSize: "12px",
+                      }}
+                      itemStyle={{ color: "#1e293b" }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="font-mono text-lg font-semibold text-slate-900">{nonZeroClasses.length}</span>
+                  <span className="text-2xs text-slate-500">classes seen</span>
+                </div>
+              </div>
+              <ul className="min-w-0 flex-1 space-y-1">
+                {[...nonZeroClasses]
+                  .sort((a, b) => b.count - a.count)
+                  .map((c) => (
+                    <li key={c.name} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="flex min-w-0 items-center gap-1.5 text-slate-700">
+                        <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: classColor(c.name) }} />
+                        <span className="truncate">{c.name}</span>
+                      </span>
+                      <span className="font-mono text-slate-500">{((c.count / classTotal) * 100).toFixed(0)}%</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+      <div className="panel flex flex-wrap items-center gap-3 p-3">
         <select
           value={activeDsId ?? ""}
           onChange={(e) => {
             setDatasetId(Number(e.target.value));
             setPage(1);
           }}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+          className="field w-auto"
+          aria-label="Dataset"
         >
+          {datasets.length === 0 && <option value="">No datasets</option>}
           {datasets.map((d) => (
             <option key={d.id} value={d.id}>
               #{d.id} — {d.name}
@@ -169,9 +212,10 @@ export function ResultsPage({
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+          className="field w-auto"
+          aria-label="Status filter"
         >
-          <option value="">All Statuses</option>
+          <option value="">All statuses</option>
           <option value="success">Success</option>
           <option value="failed">Failed</option>
           <option value="unclassified">Unclassified</option>
@@ -184,9 +228,10 @@ export function ResultsPage({
             setClassFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+          className="field w-auto"
+          aria-label="Class filter"
         >
-          <option value="">All 9 Classes</option>
+          <option value="">All 9 classes</option>
           {WAFER_CLASSES.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -194,8 +239,8 @@ export function ResultsPage({
           ))}
         </select>
 
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             value={search}
@@ -203,60 +248,85 @@ export function ResultsPage({
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Filter by filename..."
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 pl-9 pr-3 py-2 text-sm text-slate-100"
+            placeholder="Filter by filename…"
+            className="field pl-9"
+            aria-label="Filter by filename"
           />
         </div>
+
+        <span className="font-mono text-xs text-slate-500">{total.toLocaleString()} images</span>
       </div>
 
-      {/* Image Predictions Grid */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {items.length === 0 ? (
-          <div className="col-span-full rounded-xl border border-slate-800 bg-slate-900/50 p-10 text-center text-sm text-slate-500">
-            No images match the current filter.
-          </div>
-        ) : (
-          items.map((img) => (
-            <button
-              key={img.id}
-              type="button"
-              onClick={() => setInspected(img)}
-              className="group rounded-xl border border-slate-800 bg-slate-900/70 p-2.5 text-left transition hover:border-sky-500/60"
-            >
-              <div className="aspect-square w-full overflow-hidden rounded-lg bg-slate-950 flex items-center justify-center">
-                <img
-                  src={platformClient.imageRawUrl(img.id)}
-                  alt={img.filename}
-                  loading="lazy"
-                  className="h-full w-full object-contain group-hover:scale-105 transition"
-                />
-              </div>
-              <div className="mt-2 truncate text-xs font-medium text-slate-200">{img.filename}</div>
-              <div className="mt-1 flex items-center justify-between text-[11px]">
-                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-medium text-sky-300">
-                  {img.predicted_class ?? img.status}
-                </span>
-                {img.inference_latency_ms != null && (
-                  <span className="font-mono text-slate-400">{img.inference_latency_ms.toFixed(1)}ms</span>
-                )}
-              </div>
-            </button>
-          ))
-        )}
-      </div>
+      {/* Gallery */}
+      {items.length === 0 ? (
+        <div className="panel">
+          <EmptyState
+            icon={<ImageOff className="h-5 w-5" />}
+            title={activeDsId ? "No images match the current filter" : "No dataset selected"}
+            hint={
+              hasFilters
+                ? "Try clearing the status, class or filename filter."
+                : activeDsId
+                ? "Upload images to this dataset on the Datasets page."
+                : "Create a dataset and upload wafer maps to see predictions here."
+            }
+          />
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {items.map((img) => {
+            const color = img.predicted_class ? classColor(img.predicted_class) : null;
+            return (
+              <button
+                key={img.id}
+                type="button"
+                onClick={() => setInspected(img)}
+                className="group overflow-hidden rounded-xl border border-slate-900/[0.07] bg-white/80 text-left transition hover:-translate-y-0.5 hover:border-accent-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/60"
+              >
+                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-slate-900">
+                  <img
+                    src={platformClient.imageRawUrl(img.id)}
+                    alt={img.filename}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition [image-rendering:pixelated] group-hover:scale-105"
+                  />
+                  {color && <span className="absolute inset-x-0 bottom-0 h-0.5" style={{ backgroundColor: color }} />}
+                </div>
+                <div className="space-y-1.5 p-2.5">
+                  <div className="truncate font-mono text-2xs text-slate-600" title={img.filename}>
+                    {img.filename}
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    {img.predicted_class ? (
+                      <ClassBadge name={img.predicted_class} />
+                    ) : (
+                      <StatusPill status={img.status} />
+                    )}
+                    {img.confidence_score != null ? (
+                      <span className="font-mono text-2xs text-slate-500">{(img.confidence_score * 100).toFixed(0)}%</span>
+                    ) : img.inference_latency_ms != null ? (
+                      <span className="font-mono text-2xs text-slate-500">{img.inference_latency_ms.toFixed(1)}ms</span>
+                    ) : null}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Pagination */}
       {total > 0 && (
-        <div className="flex items-center justify-between text-xs text-slate-400">
-          <span>
-            Showing page {page} of {totalPages} ({total.toLocaleString()} images)
+        <div className="flex items-center justify-between text-xs text-slate-600">
+          <span className="font-mono">
+            Page {page} / {totalPages} · {total.toLocaleString()} images
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1 text-slate-200 disabled:opacity-40"
+              className="btn-secondary btn-sm"
             >
               <ChevronLeft className="h-4 w-4" /> Prev
             </button>
@@ -264,7 +334,7 @@ export function ResultsPage({
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1 text-slate-200 disabled:opacity-40"
+              className="btn-secondary btn-sm"
             >
               Next <ChevronRight className="h-4 w-4" />
             </button>
@@ -272,72 +342,93 @@ export function ResultsPage({
         </div>
       )}
 
-      {/* Image Inspection Modal (Page 5) */}
+      {/* Inspection modal */}
       {inspected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-100">Wafer Image Inspection</h3>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm"
+          onClick={() => setInspected(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="inspect-title"
+            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-900/10 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="panel-header">
+              <div className="min-w-0">
+                <h3 id="inspect-title" className="panel-title">
+                  Wafer inspection
+                </h3>
+                <p className="truncate font-mono text-xs text-slate-500">{inspected.filename}</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setInspected(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                aria-label="Close"
+                className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-900/[0.06] hover:text-slate-900"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="flex aspect-square items-center justify-center rounded-xl border border-slate-800 bg-slate-950 p-4">
+            <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2">
+              <div className="flex aspect-square items-center justify-center rounded-xl border border-slate-900/[0.06] bg-slate-900 p-4">
                 <img
                   src={platformClient.imageRawUrl(inspected.id)}
                   alt={inspected.filename}
-                  className="max-h-full max-w-full object-contain"
+                  className="h-full w-full object-contain [image-rendering:pixelated]"
                 />
               </div>
 
-              <div className="space-y-3 text-sm">
-                <DetailRow label="Image ID" value={`#${inspected.id}`} />
-                <DetailRow label="Dataset ID" value={`#${inspected.dataset_id}`} />
-                <DetailRow label="Filename" value={inspected.filename} />
-                <DetailRow
-                  label="Predicted Defect Class"
-                  value={inspected.predicted_class ?? "—"}
-                  highlight
-                />
-                <DetailRow
-                  label="Ground-Truth Label"
-                  value={inspected.ground_truth_label ?? "Not provided"}
-                />
-                <DetailRow label="Inference Status" value={inspected.status} />
-                <DetailRow
-                  label="Execution Mode"
-                  value={
-                    inspected.inference_mode === "fpga_pynq_z2"
-                      ? "PYNQ-Z2 FPGA Hardware"
-                      : inspected.inference_mode === "software_mock"
-                      ? "Software Mock Test"
-                      : "—"
-                  }
-                />
-                <DetailRow
-                  label="Confidence Score"
-                  value={
-                    inspected.confidence_score != null
-                      ? `${(inspected.confidence_score * 100).toFixed(1)}%`
-                      : "—"
-                  }
-                />
-                <DetailRow
-                  label="Inference Latency"
-                  value={
-                    inspected.inference_latency_ms != null
-                      ? `${inspected.inference_latency_ms.toFixed(3)} ms`
-                      : "—"
-                  }
-                />
+              <div className="space-y-4">
+                <div className="rounded-xl border border-slate-900/[0.06] bg-white/50 p-4">
+                  <div className="eyebrow">Predicted defect class</div>
+                  <div className="mt-2 flex items-center gap-3">
+                    <WaferGlyph name={inspected.predicted_class} size={36} />
+                    <span
+                      className="text-xl font-semibold"
+                      style={{ color: inspected.predicted_class ? "#0f172a" : "#94a3b8" }}
+                    >
+                      {inspected.predicted_class ?? "—"}
+                    </span>
+                  </div>
+                  {inspected.confidence_score != null && (
+                    <div className="mt-3">
+                      <div className="mb-1 flex justify-between text-2xs text-slate-500">
+                        <span>Confidence</span>
+                        <span className="font-mono text-slate-700">{(inspected.confidence_score * 100).toFixed(1)}%</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-slate-900/[0.06]">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${inspected.confidence_score * 100}%`,
+                            backgroundColor: classColor(inspected.predicted_class),
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <dl className="space-y-0 text-sm">
+                  <DetailRow label="Image ID" value={`#${inspected.id}`} />
+                  <DetailRow label="Dataset ID" value={`#${inspected.dataset_id}`} />
+                  <DetailRow label="Ground-truth label" value={inspected.ground_truth_label ?? "Not provided"} />
+                  <DetailRow label="Inference status">
+                    <StatusPill status={inspected.status} />
+                  </DetailRow>
+                  <DetailRow label="Execution mode">
+                    <ModeBadge mode={inspected.inference_mode} />
+                  </DetailRow>
+                  <DetailRow
+                    label="Inference latency"
+                    value={inspected.inference_latency_ms != null ? `${inspected.inference_latency_ms.toFixed(3)} ms` : "—"}
+                  />
+                </dl>
                 {inspected.error_message && (
-                  <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-200">
+                  <div className="rounded-lg border border-rose-500/30 bg-rose-50 p-2.5 text-xs text-rose-800">
                     {inspected.error_message}
                   </div>
                 )}
@@ -350,21 +441,11 @@ export function ResultsPage({
   );
 }
 
-function DetailRow({
-  label,
-  value,
-  highlight = false,
-}: {
-  label: string;
-  value: string;
-  highlight?: boolean;
-}) {
+function DetailRow({ label, value, children }: { label: string; value?: string; children?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-      <span className="text-xs text-slate-400">{label}</span>
-      <span className={`font-mono text-xs ${highlight ? "font-bold text-sky-400" : "text-slate-100"}`}>
-        {value}
-      </span>
+    <div className="flex items-center justify-between gap-3 border-b border-slate-900/[0.05] py-2">
+      <dt className="text-xs text-slate-500">{label}</dt>
+      <dd className="truncate font-mono text-xs text-slate-800">{children ?? value}</dd>
     </div>
   );
 }

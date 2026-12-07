@@ -1,3 +1,3 @@
 === tb_bram_controller ===
 PASS: tb_bram_controller (26 checks)
-testbench/tb_bram_controller.sv:221: $finish called at 470000 (1ps)
+tb/tb_bram_controller.sv:221: $finish called at 470000 (1ps)

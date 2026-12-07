@@ -1,13 +1,18 @@
+import io
 import json
 import shutil
 import uuid
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+import numpy as np
+from PIL import Image
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .config import ALLOWED_EXTENSIONS, settings
+from .config import ALLOWED_EXTENSIONS, WAFER_CLASSES, settings
 from .models import Dataset, WaferImage
+
+_CLASS_LOOKUP = {c.lower(): c for c in WAFER_CLASSES}
 
 
 class StorageAdapter:
@@ -76,6 +81,33 @@ class DatasetIntake:
         return ext.lstrip(".")
 
     @staticmethod
+    def infer_ground_truth_from_path(filepath: str) -> Optional[str]:
+        """Extract WM-811K ground-truth class from parent folder name (e.g. 'Center/wafer_1.png')."""
+        parts = Path(filepath).parts[:-1]
+        for part in reversed(parts):
+            matched = _CLASS_LOOKUP.get(part.strip().lower())
+            if matched:
+                return matched
+        return None
+
+    @staticmethod
+    def render_npy_preview_png(raw_bytes: bytes) -> bytes:
+        """Render a WM-811K .npy wafer map ({0,1,2} or uint8) to a PNG for browser inspection."""
+        arr = np.load(io.BytesIO(raw_bytes), allow_pickle=False)
+        if arr.ndim == 3:
+            arr = arr[:, :, 0]
+        if arr.max() <= 2:
+            # Map WM-811K categorical states: 0=background(0), 1=normal die(110), 2=defect die(255)
+            vis = np.zeros(arr.shape, dtype=np.uint8)
+            vis[arr == 1] = 110
+            vis[arr >= 2] = 255
+        else:
+            vis = arr.astype(np.uint8)
+        buf = io.BytesIO()
+        Image.fromarray(vis).save(buf, format="PNG")
+        return buf.getvalue()
+
+    @staticmethod
     def serialize_dataset(d: Dataset) -> dict:
         return {
             "id": d.id,
@@ -135,6 +167,7 @@ class DatasetIntake:
             size = self.storage.put_bytes(key, raw)
             added_bytes += size
             accepted += 1
+            gt_label = ground_truth_map.get(safe_name) or self.infer_ground_truth_from_path(safe_name)
             records.append(
                 WaferImage(
                     dataset_id=dataset_id,
@@ -142,7 +175,7 @@ class DatasetIntake:
                     object_key=key,
                     file_size_bytes=size,
                     format=ext,
-                    ground_truth_label=ground_truth_map.get(safe_name),
+                    ground_truth_label=gt_label,
                     status="pending",
                 )
             )

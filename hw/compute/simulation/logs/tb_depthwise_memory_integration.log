@@ -1,0 +1,5 @@
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+PASS: actual line_buffer -> window_generator -> depthwise_mac, frames=2 windows=12 weight_reads=3 input_stalls=56 tap_stalls=76
+tb/tb_depthwise_memory_integration.sv:431: $finish called at 1940000 (1ps)

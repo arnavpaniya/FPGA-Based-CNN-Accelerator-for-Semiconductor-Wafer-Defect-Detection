@@ -236,9 +236,10 @@ def get_image_raw(image_id: int, db: Session = Depends(get_db)):
     if not img:
         raise HTTPException(status_code=404, detail="Image not found")
     data = dataset_intake.read_image_bytes(img.object_key)
-    media_type = f"image/{'jpeg' if img.format in {'jpg', 'jpeg'} else img.format}"
     if img.format == "npy":
-        media_type = "application/octet-stream"
+        png_bytes = dataset_intake.render_npy_preview_png(data)
+        return Response(content=png_bytes, media_type="image/png")
+    media_type = f"image/{'jpeg' if img.format in {'jpg', 'jpeg'} else img.format}"
     return Response(content=data, media_type=media_type)
 
 

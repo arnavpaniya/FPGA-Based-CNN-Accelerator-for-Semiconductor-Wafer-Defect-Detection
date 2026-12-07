@@ -1,0 +1,22 @@
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+PASS mac_array LANES=2: directed=14 random=256 seed=0x2468ace1 overflow=131072 steps checks=262687
+PASS mac_array LANES=4: directed=16 random=256 seed=0x13579bdf overflow=131072 steps checks=262691
+PASS tb_mac_array: LANES=4 and LANES=2 cases completed
+tb/tb_mac_array.sv:338: $finish called at 1313466000 (1ps)

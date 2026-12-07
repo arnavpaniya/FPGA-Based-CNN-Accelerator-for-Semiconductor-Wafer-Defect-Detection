@@ -1,0 +1,5 @@
+rtl/mac_unit.sv:30: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+activation[7:0]').
+rtl/mac_unit.sv:31: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+weight[7:0]').
+rtl/mac_unit.sv:33: sorry: constant selects in always_* processes are not fully supported (the process will be sensitive to all bits in '+product[15:0]').
+PASS tb_mac_array_lanes1 (8 checks)
+tb/tb_mac_array_lanes1.sv:101: $finish called at 86000 (1ps)

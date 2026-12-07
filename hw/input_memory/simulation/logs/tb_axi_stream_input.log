@@ -1,3 +1,3 @@
 === tb_axi_stream_input ===
 PASS: tb_axi_stream_input (14 checks)
-testbench/tb_axi_stream_input.sv:173: $finish called at 1070000 (1ps)
+tb/tb_axi_stream_input.sv:173: $finish called at 1070000 (1ps)
