@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_full_cnn_inference_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_full_cnn_inference" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000000000 ms"></ZoomStartTime>
+      <ZoomEndTime time="22.103180001 ms"></ZoomEndTime>
+      <Cursor1Time time="12.008960706 ms"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="198"></NameColumnWidth>
+      <ValueColumnWidth column_width="149"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="71" />
+   <wvobject fp_name="/tb_full_cnn_inference/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/rst_n" type="logic">
+      <obj_property name="ElementShortName">rst_n</obj_property>
+      <obj_property name="ObjectShortName">rst_n</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/start" type="logic">
+      <obj_property name="ElementShortName">start</obj_property>
+      <obj_property name="ObjectShortName">start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/busy" type="logic">
+      <obj_property name="ElementShortName">busy</obj_property>
+      <obj_property name="ObjectShortName">busy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/done" type="logic">
+      <obj_property name="ElementShortName">done</obj_property>
+      <obj_property name="ObjectShortName">done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/error" type="logic">
+      <obj_property name="ElementShortName">error</obj_property>
+      <obj_property name="ObjectShortName">error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/state_q" type="array">
+      <obj_property name="ElementShortName">state_q[2:0]</obj_property>
+      <obj_property name="ObjectShortName">state_q[2:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/op_index_q" type="array">
+      <obj_property name="ElementShortName">op_index_q[3:0]</obj_property>
+      <obj_property name="ObjectShortName">op_index_q[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/op_valid" type="logic">
+      <obj_property name="ElementShortName">op_valid</obj_property>
+      <obj_property name="ObjectShortName">op_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/op_ready" type="logic">
+      <obj_property name="ElementShortName">op_ready</obj_property>
+      <obj_property name="ObjectShortName">op_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/op_id" type="array">
+      <obj_property name="ElementShortName">op_id[3:0]</obj_property>
+      <obj_property name="ObjectShortName">op_id[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/src_bank" type="logic">
+      <obj_property name="ElementShortName">src_bank</obj_property>
+      <obj_property name="ObjectShortName">src_bank</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/dst_bank" type="logic">
+      <obj_property name="ElementShortName">dst_bank</obj_property>
+      <obj_property name="ObjectShortName">dst_bank</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/op_done" type="logic">
+      <obj_property name="ElementShortName">op_done</obj_property>
+      <obj_property name="ObjectShortName">op_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_sched/op_error" type="logic">
+      <obj_property name="ElementShortName">op_error</obj_property>
+      <obj_property name="ObjectShortName">op_error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/state_q" type="array">
+      <obj_property name="ElementShortName">state_q[4:0]</obj_property>
+      <obj_property name="ObjectShortName">state_q[4:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/op_id_q" type="array">
+      <obj_property name="ElementShortName">op_id_q[3:0]</obj_property>
+      <obj_property name="ObjectShortName">op_id_q[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/src_bank_q" type="logic">
+      <obj_property name="ElementShortName">src_bank_q</obj_property>
+      <obj_property name="ObjectShortName">src_bank_q</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/dst_bank_q" type="logic">
+      <obj_property name="ElementShortName">dst_bank_q</obj_property>
+      <obj_property name="ObjectShortName">dst_bank_q</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_bank_sel" type="logic">
+      <obj_property name="ElementShortName">fmap_bank_sel</obj_property>
+      <obj_property name="ObjectShortName">fmap_bank_sel</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_wr_en" type="logic">
+      <obj_property name="ElementShortName">fmap_wr_en</obj_property>
+      <obj_property name="ObjectShortName">fmap_wr_en</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_wr_addr" type="array">
+      <obj_property name="ElementShortName">fmap_wr_addr[15:0]</obj_property>
+      <obj_property name="ObjectShortName">fmap_wr_addr[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_wr_data" type="array">
+      <obj_property name="ElementShortName">fmap_wr_data[7:0]</obj_property>
+      <obj_property name="ObjectShortName">fmap_wr_data[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_rd_en" type="logic">
+      <obj_property name="ElementShortName">fmap_rd_en</obj_property>
+      <obj_property name="ObjectShortName">fmap_rd_en</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_rd_addr" type="array">
+      <obj_property name="ElementShortName">fmap_rd_addr[15:0]</obj_property>
+      <obj_property name="ObjectShortName">fmap_rd_addr[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_rd_data" type="array">
+      <obj_property name="ElementShortName">fmap_rd_data[7:0]</obj_property>
+      <obj_property name="ObjectShortName">fmap_rd_data[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fmap_rd_valid" type="logic">
+      <obj_property name="ElementShortName">fmap_rd_valid</obj_property>
+      <obj_property name="ObjectShortName">fmap_rd_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/wt_rd_en" type="logic">
+      <obj_property name="ElementShortName">wt_rd_en</obj_property>
+      <obj_property name="ObjectShortName">wt_rd_en</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/wt_rd_addr" type="array">
+      <obj_property name="ElementShortName">wt_rd_addr[18:0]</obj_property>
+      <obj_property name="ObjectShortName">wt_rd_addr[18:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/wt_rd_data" type="array">
+      <obj_property name="ElementShortName">wt_rd_data[31:0]</obj_property>
+      <obj_property name="ObjectShortName">wt_rd_data[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/wt_rd_valid" type="logic">
+      <obj_property name="ElementShortName">wt_rd_valid</obj_property>
+      <obj_property name="ObjectShortName">wt_rd_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/dw_start" type="logic">
+      <obj_property name="ElementShortName">dw_start</obj_property>
+      <obj_property name="ObjectShortName">dw_start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/dw_busy" type="logic">
+      <obj_property name="ElementShortName">dw_busy</obj_property>
+      <obj_property name="ObjectShortName">dw_busy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/dw_done" type="logic">
+      <obj_property name="ElementShortName">dw_done</obj_property>
+      <obj_property name="ObjectShortName">dw_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/dw_error" type="logic">
+      <obj_property name="ElementShortName">dw_error</obj_property>
+      <obj_property name="ObjectShortName">dw_error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pw_start" type="logic">
+      <obj_property name="ElementShortName">pw_start</obj_property>
+      <obj_property name="ObjectShortName">pw_start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pw_busy" type="logic">
+      <obj_property name="ElementShortName">pw_busy</obj_property>
+      <obj_property name="ObjectShortName">pw_busy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pw_done" type="logic">
+      <obj_property name="ElementShortName">pw_done</obj_property>
+      <obj_property name="ObjectShortName">pw_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pw_error" type="logic">
+      <obj_property name="ElementShortName">pw_error</obj_property>
+      <obj_property name="ObjectShortName">pw_error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_start" type="logic">
+      <obj_property name="ElementShortName">pool_start</obj_property>
+      <obj_property name="ObjectShortName">pool_start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_in_valid" type="logic">
+      <obj_property name="ElementShortName">pool_in_valid</obj_property>
+      <obj_property name="ObjectShortName">pool_in_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_in_ready" type="logic">
+      <obj_property name="ElementShortName">pool_in_ready</obj_property>
+      <obj_property name="ObjectShortName">pool_in_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_out_valid" type="logic">
+      <obj_property name="ElementShortName">pool_out_valid</obj_property>
+      <obj_property name="ObjectShortName">pool_out_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_out_ready" type="logic">
+      <obj_property name="ElementShortName">pool_out_ready</obj_property>
+      <obj_property name="ObjectShortName">pool_out_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_busy" type="logic">
+      <obj_property name="ElementShortName">pool_busy</obj_property>
+      <obj_property name="ObjectShortName">pool_busy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_done" type="logic">
+      <obj_property name="ElementShortName">pool_done</obj_property>
+      <obj_property name="ObjectShortName">pool_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/pool_error" type="logic">
+      <obj_property name="ElementShortName">pool_error</obj_property>
+      <obj_property name="ObjectShortName">pool_error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_start_valid" type="logic">
+      <obj_property name="ElementShortName">fc2_start_valid</obj_property>
+      <obj_property name="ObjectShortName">fc2_start_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_start_ready" type="logic">
+      <obj_property name="ElementShortName">fc2_start_ready</obj_property>
+      <obj_property name="ObjectShortName">fc2_start_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_in_valid" type="logic">
+      <obj_property name="ElementShortName">fc2_in_valid</obj_property>
+      <obj_property name="ObjectShortName">fc2_in_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_in_ready" type="logic">
+      <obj_property name="ElementShortName">fc2_in_ready</obj_property>
+      <obj_property name="ObjectShortName">fc2_in_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_feat_in" type="array">
+      <obj_property name="ElementShortName">fc2_feat_in[7:0]</obj_property>
+      <obj_property name="ObjectShortName">fc2_feat_in[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_wt_in" type="array">
+      <obj_property name="ElementShortName">fc2_wt_in[7:0]</obj_property>
+      <obj_property name="ObjectShortName">fc2_wt_in[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_in_last" type="logic">
+      <obj_property name="ElementShortName">fc2_in_last</obj_property>
+      <obj_property name="ObjectShortName">fc2_in_last</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_score_valid" type="logic">
+      <obj_property name="ElementShortName">fc2_score_valid</obj_property>
+      <obj_property name="ObjectShortName">fc2_score_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_score_ready" type="logic">
+      <obj_property name="ElementShortName">fc2_score_ready</obj_property>
+      <obj_property name="ObjectShortName">fc2_score_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_score_out" type="array">
+      <obj_property name="ElementShortName">fc2_score_out[63:0]</obj_property>
+      <obj_property name="ObjectShortName">fc2_score_out[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/fc2_error" type="logic">
+      <obj_property name="ElementShortName">fc2_error</obj_property>
+      <obj_property name="ObjectShortName">fc2_error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_start" type="logic">
+      <obj_property name="ElementShortName">argmax_start</obj_property>
+      <obj_property name="ObjectShortName">argmax_start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_score_valid" type="logic">
+      <obj_property name="ElementShortName">argmax_score_valid</obj_property>
+      <obj_property name="ObjectShortName">argmax_score_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_score_ready" type="logic">
+      <obj_property name="ElementShortName">argmax_score_ready</obj_property>
+      <obj_property name="ObjectShortName">argmax_score_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_score_in" type="array">
+      <obj_property name="ElementShortName">argmax_score_in[63:0]</obj_property>
+      <obj_property name="ObjectShortName">argmax_score_in[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_result_valid" type="logic">
+      <obj_property name="ElementShortName">argmax_result_valid</obj_property>
+      <obj_property name="ObjectShortName">argmax_result_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_pred_class" type="array">
+      <obj_property name="ElementShortName">argmax_pred_class[3:0]</obj_property>
+      <obj_property name="ObjectShortName">argmax_pred_class[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_max_score" type="array">
+      <obj_property name="ElementShortName">argmax_max_score[63:0]</obj_property>
+      <obj_property name="ObjectShortName">argmax_max_score[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_done" type="logic">
+      <obj_property name="ElementShortName">argmax_done</obj_property>
+      <obj_property name="ObjectShortName">argmax_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/argmax_error" type="logic">
+      <obj_property name="ElementShortName">argmax_error</obj_property>
+      <obj_property name="ObjectShortName">argmax_error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/class_valid" type="logic">
+      <obj_property name="ElementShortName">class_valid</obj_property>
+      <obj_property name="ObjectShortName">class_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/predicted_class" type="array">
+      <obj_property name="ElementShortName">predicted_class[3:0]</obj_property>
+      <obj_property name="ObjectShortName">predicted_class[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_full_cnn_inference/dut/u_ctrl/class_scores" type="array">
+      <obj_property name="ElementShortName">class_scores[0:8][63:0]</obj_property>
+      <obj_property name="ObjectShortName">class_scores[0:8][63:0]</obj_property>
+   </wvobject>
+</wave_config>

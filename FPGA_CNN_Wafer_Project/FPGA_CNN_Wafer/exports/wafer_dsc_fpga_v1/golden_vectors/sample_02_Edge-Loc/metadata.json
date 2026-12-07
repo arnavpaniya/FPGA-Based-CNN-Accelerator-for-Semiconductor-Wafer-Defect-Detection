@@ -1,0 +1,19 @@
+{
+  "sample": "sample_02_Edge-Loc",
+  "ground_truth_index": 2,
+  "ground_truth_class": "Edge-Loc",
+  "predicted_index": 0,
+  "predicted_class": "none",
+  "class_scores_q30": [
+    3025541832,
+    -8631921488,
+    1134683795,
+    -2342293897,
+    163838942,
+    677135357,
+    -9011803014,
+    -8793220935,
+    -10979003171
+  ],
+  "flatten_order": "NCHW"
+}

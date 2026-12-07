@@ -1,0 +1,19 @@
+{
+  "sample": "sample_06_Random",
+  "ground_truth_index": 6,
+  "ground_truth_class": "Random",
+  "predicted_index": 7,
+  "predicted_class": "Donut",
+  "class_scores_q30": [
+    -13629918170,
+    3055042386,
+    3266349777,
+    -7291381837,
+    3919323320,
+    -1574214451,
+    4211642410,
+    5086868183,
+    -430652993
+  ],
+  "flatten_order": "NCHW"
+}

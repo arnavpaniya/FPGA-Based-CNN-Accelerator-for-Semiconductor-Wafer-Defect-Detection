@@ -1,0 +1,19 @@
+{
+  "sample": "sample_07_Donut",
+  "ground_truth_index": 7,
+  "ground_truth_class": "Donut",
+  "predicted_index": 7,
+  "predicted_class": "Donut",
+  "class_scores_q30": [
+    2760296596,
+    984835666,
+    -11341546391,
+    -19049509067,
+    6047754604,
+    2928485165,
+    2293466496,
+    7936637121,
+    -11813555255
+  ],
+  "flatten_order": "NCHW"
+}

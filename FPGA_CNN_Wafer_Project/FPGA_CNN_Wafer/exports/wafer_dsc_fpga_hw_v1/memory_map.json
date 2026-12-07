@@ -1,0 +1,124 @@
+{
+  "format": "signed_INT8_twos_complement",
+  "depth_unit": "one address stores one byte",
+  "total_weight_bytes": 299081,
+  "read_interface": "four consecutive bytes, lane 0 in bits [7:0]",
+  "regions": [
+    {
+      "name": "dw1",
+      "base_address": 0,
+      "weight_count": 9,
+      "layout": "channel_kernel_y_kernel_x",
+      "channels": 1,
+      "kernel_size": 3,
+      "address_formula": "base + channel*9 + kernel_y*3 + kernel_x",
+      "read_strategy": [
+        "base + channel*9",
+        "base + channel*9 + 4",
+        "base + channel*9 + 8"
+      ],
+      "transformed": false
+    },
+    {
+      "name": "pw1",
+      "base_address": 9,
+      "weight_count": 16,
+      "layout": "output_tile_input_channel_output_lane",
+      "input_count": 1,
+      "output_count": 16,
+      "tile_count": 4,
+      "lanes": 4,
+      "address_formula": "base + tile*input_count*4 + input_channel*4 + lane",
+      "read_address_formula": "base + tile*input_count*4 + input_channel*4",
+      "read_bytes": 4
+    },
+    {
+      "name": "dw2",
+      "base_address": 25,
+      "weight_count": 144,
+      "layout": "channel_kernel_y_kernel_x",
+      "channels": 16,
+      "kernel_size": 3,
+      "address_formula": "base + channel*9 + kernel_y*3 + kernel_x",
+      "read_strategy": [
+        "base + channel*9",
+        "base + channel*9 + 4",
+        "base + channel*9 + 8"
+      ],
+      "transformed": false
+    },
+    {
+      "name": "pw2",
+      "base_address": 169,
+      "weight_count": 512,
+      "layout": "output_tile_input_channel_output_lane",
+      "input_count": 16,
+      "output_count": 32,
+      "tile_count": 8,
+      "lanes": 4,
+      "address_formula": "base + tile*input_count*4 + input_channel*4 + lane",
+      "read_address_formula": "base + tile*input_count*4 + input_channel*4",
+      "read_bytes": 4
+    },
+    {
+      "name": "dw3",
+      "base_address": 681,
+      "weight_count": 288,
+      "layout": "channel_kernel_y_kernel_x",
+      "channels": 32,
+      "kernel_size": 3,
+      "address_formula": "base + channel*9 + kernel_y*3 + kernel_x",
+      "read_strategy": [
+        "base + channel*9",
+        "base + channel*9 + 4",
+        "base + channel*9 + 8"
+      ],
+      "transformed": false
+    },
+    {
+      "name": "pw3",
+      "base_address": 969,
+      "weight_count": 2048,
+      "layout": "output_tile_input_channel_output_lane",
+      "input_count": 32,
+      "output_count": 64,
+      "tile_count": 16,
+      "lanes": 4,
+      "address_formula": "base + tile*input_count*4 + input_channel*4 + lane",
+      "read_address_formula": "base + tile*input_count*4 + input_channel*4",
+      "read_bytes": 4
+    },
+    {
+      "name": "fc1",
+      "base_address": 3017,
+      "weight_count": 294912,
+      "layout": "output_tile_input_channel_output_lane",
+      "input_count": 2304,
+      "output_count": 128,
+      "tile_count": 32,
+      "lanes": 4,
+      "address_formula": "base + tile*input_count*4 + input_channel*4 + lane",
+      "read_address_formula": "base + tile*input_count*4 + input_channel*4",
+      "read_bytes": 4
+    },
+    {
+      "name": "fc2",
+      "base_address": 297929,
+      "weight_count": 1152,
+      "layout": "output_class_input_feature",
+      "input_count": 128,
+      "output_count": 9,
+      "address_formula": "base + output_class*input_count + input_feature",
+      "transformed": false,
+      "read_strategy": "single weight per contribution"
+    }
+  ],
+  "source_package": "wafer_dsc_fpga_v1",
+  "hardware_package": "wafer_dsc_fpga_hw_v1",
+  "weight_file": "weights_hw_tiled_int8.mem",
+  "bias_file": "biases_int8.mem",
+  "requant_file": "requant_q30.mem",
+  "bias_count": 298,
+  "requant_word_count": 16,
+  "transformation": "Only PW1, PW2, PW3 and FC1 are reordered. All other weight regions remain byte-identical."
+}

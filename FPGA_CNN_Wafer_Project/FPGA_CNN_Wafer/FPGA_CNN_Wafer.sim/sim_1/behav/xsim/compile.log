@@ -1,0 +1,36 @@
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/argmax_unit.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module argmax_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/cnn_accelerator_top.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module cnn_accelerator_top
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/cnn_axi_wrapper.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module cnn_axi_wrapper
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/cnn_layer_scheduler.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module cnn_layer_scheduler
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/cnn_operation_controller.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module cnn_operation_controller
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/depthwise_mac.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module depthwise_mac
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/dw_layer_engine.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module dw_layer_engine
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/fc2_q30_score.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module fc2_q30_score
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/feature_map_buffer.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module feature_map_buffer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/mac_array.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module mac_array
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/mac_unit.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module mac_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/pointwise_mac.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module pointwise_mac
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/pooling_unit.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module pooling_unit
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/pw_layer_engine.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module pw_layer_engine
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/q30_requantizer.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module q30_requantizer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/same_pad_window_generator.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module same_pad_window_generator
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/weight_buffer.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module weight_buffer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/tb_cnn_axi_wrapper.sv" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tb_cnn_axi_wrapper

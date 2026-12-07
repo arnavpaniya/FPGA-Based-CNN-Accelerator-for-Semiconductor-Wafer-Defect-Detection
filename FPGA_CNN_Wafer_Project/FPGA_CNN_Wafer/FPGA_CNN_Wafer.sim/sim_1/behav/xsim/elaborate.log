@@ -1,0 +1,31 @@
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe --incr --debug typical --relax --mt 2 -L xil_defaultlib -L uvm -L unisims_ver -L unimacro_ver -L secureip --snapshot tb_cnn_axi_wrapper_behav xil_defaultlib.tb_cnn_axi_wrapper xil_defaultlib.glbl -log elaborate.log 
+Using 2 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module xil_defaultlib.feature_map_buffer(DEPTH=65536,A...
+Compiling module xil_defaultlib.weight_buffer(ADDR_WIDTH=19)
+Compiling module xil_defaultlib.cnn_layer_scheduler
+Compiling module xil_defaultlib.cnn_operation_controller
+Compiling module xil_defaultlib.same_pad_window_generator(ADDR_W...
+Compiling module xil_defaultlib.mac_unit
+Compiling module xil_defaultlib.depthwise_mac
+Compiling module xil_defaultlib.q30_requantizer
+Compiling module xil_defaultlib.dw_layer_engine
+Compiling module xil_defaultlib.mac_array_default
+Compiling module xil_defaultlib.pointwise_mac
+Compiling module xil_defaultlib.pw_layer_engine_default
+Compiling module xil_defaultlib.pooling_unit_default
+Compiling module xil_defaultlib.fc2_q30_score
+Compiling module xil_defaultlib.argmax_unit(SCORE_W=64)
+Compiling module xil_defaultlib.cnn_accelerator_top
+Compiling module xil_defaultlib.cnn_axi_wrapper
+Compiling module xil_defaultlib.tb_cnn_axi_wrapper
+Compiling module xil_defaultlib.glbl
+Built simulation snapshot tb_cnn_axi_wrapper_behav

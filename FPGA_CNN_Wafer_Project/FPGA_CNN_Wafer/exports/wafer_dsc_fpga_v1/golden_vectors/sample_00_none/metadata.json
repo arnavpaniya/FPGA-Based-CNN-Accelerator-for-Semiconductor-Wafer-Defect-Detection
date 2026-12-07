@@ -1,0 +1,19 @@
+{
+  "sample": "sample_00_none",
+  "ground_truth_index": 0,
+  "ground_truth_class": "none",
+  "predicted_index": 0,
+  "predicted_class": "none",
+  "class_scores_q30": [
+    6894240640,
+    -7231297254,
+    2467379371,
+    -8552914057,
+    -2336582612,
+    1097646097,
+    -11706306448,
+    -12364327527,
+    -16503867355
+  ],
+  "flatten_order": "NCHW"
+}

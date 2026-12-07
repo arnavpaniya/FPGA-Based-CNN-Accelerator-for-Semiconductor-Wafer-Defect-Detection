@@ -1,0 +1,19 @@
+{
+  "sample": "sample_01_Center",
+  "ground_truth_index": 1,
+  "ground_truth_class": "Center",
+  "predicted_index": 2,
+  "predicted_class": "Edge-Loc",
+  "class_scores_q30": [
+    -616728116,
+    -212002594,
+    1762215207,
+    -679659125,
+    -1851377912,
+    -1027550489,
+    -4987838702,
+    -11636520477,
+    -7582570271
+  ],
+  "flatten_order": "NCHW"
+}

@@ -1,0 +1,9 @@
+0,none
+1,Center
+2,Edge-Loc
+3,Edge-Ring
+4,Loc
+5,Scratch
+6,Random
+7,Donut
+8,Near-full

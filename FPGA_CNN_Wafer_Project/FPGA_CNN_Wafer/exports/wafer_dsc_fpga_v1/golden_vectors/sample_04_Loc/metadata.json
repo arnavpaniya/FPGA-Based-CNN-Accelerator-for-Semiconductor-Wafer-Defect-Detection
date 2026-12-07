@@ -1,0 +1,19 @@
+{
+  "sample": "sample_04_Loc",
+  "ground_truth_index": 4,
+  "ground_truth_class": "Loc",
+  "predicted_index": 0,
+  "predicted_class": "none",
+  "class_scores_q30": [
+    4481155932,
+    -7667981484,
+    -1867115949,
+    -5564053105,
+    907819482,
+    1689595831,
+    -7649995156,
+    -6651850859,
+    -12204953713
+  ],
+  "flatten_order": "NCHW"
+}

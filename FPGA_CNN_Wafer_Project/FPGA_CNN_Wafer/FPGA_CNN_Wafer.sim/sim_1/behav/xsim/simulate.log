@@ -1,0 +1,179 @@
+Time resolution is 1 ps
+======================================
+ CNN AXI WRAPPER TEST
+======================================
+PASS: Reference files loaded.
+
+PHASE 1: Early TLAST rejection
+PASS: Early TLAST sets protocol error
+PASS: Early TLAST stops transfer
+
+PHASE 2: Loading weights and biases
+PASS: All parameter bytes transferred.
+PASS: Weights loaded
+PASS: No parameter transfer error
+
+PHASE 3: Loading input image
+PASS: All input bytes transferred.
+PASS: Input loaded
+PASS: No input transfer error
+
+========== PRE-INFERENCE BRAM CHECK ==========
+ADDR 0000: source=00 BRAM=00
+ADDR 0001: source=00 BRAM=00
+ADDR 006F: source=00 BRAM=00
+ADDR 0070: source=40 BRAM=40
+ADDR 0071: source=40 BRAM=40
+ADDR 08FF: source=00 BRAM=00
+==============================================
+
+PHASE 4: CNN inference
+FC1_WRITE bank=1 addr=0 data=03
+FC1_WRITE bank=1 addr=1 data=00
+FC1_WRITE bank=1 addr=2 data=00
+FC1_WRITE bank=1 addr=3 data=00
+FC1_WRITE bank=1 addr=4 data=00
+FC1_WRITE bank=1 addr=5 data=00
+FC1_WRITE bank=1 addr=6 data=00
+FC1_WRITE bank=1 addr=7 data=00
+FC1_WRITE bank=1 addr=8 data=00
+FC1_WRITE bank=1 addr=9 data=00
+FC1_WRITE bank=1 addr=10 data=02
+FC1_WRITE bank=1 addr=11 data=00
+FC1_WRITE bank=1 addr=12 data=00
+FC1_WRITE bank=1 addr=13 data=00
+FC1_WRITE bank=1 addr=14 data=00
+FC1_WRITE bank=1 addr=15 data=00
+FC1_WRITE bank=1 addr=16 data=00
+FC1_WRITE bank=1 addr=17 data=00
+FC1_WRITE bank=1 addr=18 data=03
+FC1_WRITE bank=1 addr=19 data=00
+FC1_WRITE bank=1 addr=20 data=00
+FC1_WRITE bank=1 addr=21 data=00
+FC1_WRITE bank=1 addr=22 data=00
+FC1_WRITE bank=1 addr=23 data=01
+FC1_WRITE bank=1 addr=24 data=00
+FC1_WRITE bank=1 addr=25 data=03
+FC1_WRITE bank=1 addr=26 data=00
+FC1_WRITE bank=1 addr=27 data=00
+FC1_WRITE bank=1 addr=28 data=00
+FC1_WRITE bank=1 addr=29 data=00
+FC1_WRITE bank=1 addr=30 data=00
+FC1_WRITE bank=1 addr=31 data=00
+FC1_WRITE bank=1 addr=32 data=03
+FC1_WRITE bank=1 addr=33 data=00
+FC1_WRITE bank=1 addr=34 data=05
+FC1_WRITE bank=1 addr=35 data=00
+FC1_WRITE bank=1 addr=36 data=00
+FC1_WRITE bank=1 addr=37 data=00
+FC1_WRITE bank=1 addr=38 data=00
+FC1_WRITE bank=1 addr=39 data=00
+FC1_WRITE bank=1 addr=40 data=00
+FC1_WRITE bank=1 addr=41 data=05
+FC1_WRITE bank=1 addr=42 data=00
+FC1_WRITE bank=1 addr=43 data=00
+FC1_WRITE bank=1 addr=44 data=00
+FC1_WRITE bank=1 addr=45 data=00
+FC1_WRITE bank=1 addr=46 data=00
+FC1_WRITE bank=1 addr=47 data=03
+FC1_WRITE bank=1 addr=48 data=02
+FC1_WRITE bank=1 addr=49 data=00
+FC1_WRITE bank=1 addr=50 data=00
+FC1_WRITE bank=1 addr=51 data=00
+FC1_WRITE bank=1 addr=52 data=00
+FC1_WRITE bank=1 addr=53 data=04
+FC1_WRITE bank=1 addr=54 data=00
+FC1_WRITE bank=1 addr=55 data=00
+FC1_WRITE bank=1 addr=56 data=04
+FC1_WRITE bank=1 addr=57 data=00
+FC1_WRITE bank=1 addr=58 data=00
+FC1_WRITE bank=1 addr=59 data=00
+FC1_WRITE bank=1 addr=60 data=00
+FC1_WRITE bank=1 addr=61 data=0a
+FC1_WRITE bank=1 addr=62 data=00
+FC1_WRITE bank=1 addr=63 data=00
+FC1_WRITE bank=1 addr=64 data=00
+FC1_WRITE bank=1 addr=65 data=00
+FC1_WRITE bank=1 addr=66 data=00
+FC1_WRITE bank=1 addr=67 data=06
+FC1_WRITE bank=1 addr=68 data=00
+FC1_WRITE bank=1 addr=69 data=00
+FC1_WRITE bank=1 addr=70 data=02
+FC1_WRITE bank=1 addr=71 data=04
+FC1_WRITE bank=1 addr=72 data=00
+FC1_WRITE bank=1 addr=73 data=00
+FC1_WRITE bank=1 addr=74 data=00
+FC1_WRITE bank=1 addr=75 data=00
+FC1_WRITE bank=1 addr=76 data=00
+FC1_WRITE bank=1 addr=77 data=00
+FC1_WRITE bank=1 addr=78 data=00
+FC1_WRITE bank=1 addr=79 data=00
+FC1_WRITE bank=1 addr=80 data=06
+FC1_WRITE bank=1 addr=81 data=00
+FC1_WRITE bank=1 addr=82 data=00
+FC1_WRITE bank=1 addr=83 data=00
+FC1_WRITE bank=1 addr=84 data=00
+FC1_WRITE bank=1 addr=85 data=00
+FC1_WRITE bank=1 addr=86 data=00
+FC1_WRITE bank=1 addr=87 data=00
+FC1_WRITE bank=1 addr=88 data=02
+FC1_WRITE bank=1 addr=89 data=04
+FC1_WRITE bank=1 addr=90 data=00
+FC1_WRITE bank=1 addr=91 data=07
+FC1_WRITE bank=1 addr=92 data=00
+FC1_WRITE bank=1 addr=93 data=00
+FC1_WRITE bank=1 addr=94 data=00
+FC1_WRITE bank=1 addr=95 data=00
+FC1_WRITE bank=1 addr=96 data=00
+FC1_WRITE bank=1 addr=97 data=00
+FC1_WRITE bank=1 addr=98 data=00
+FC1_WRITE bank=1 addr=99 data=00
+FC1_WRITE bank=1 addr=100 data=00
+FC1_WRITE bank=1 addr=101 data=00
+FC1_WRITE bank=1 addr=102 data=04
+FC1_WRITE bank=1 addr=103 data=00
+FC1_WRITE bank=1 addr=104 data=00
+FC1_WRITE bank=1 addr=105 data=03
+FC1_WRITE bank=1 addr=106 data=00
+FC1_WRITE bank=1 addr=107 data=00
+FC1_WRITE bank=1 addr=108 data=00
+FC1_WRITE bank=1 addr=109 data=03
+FC1_WRITE bank=1 addr=110 data=00
+FC1_WRITE bank=1 addr=111 data=00
+FC1_WRITE bank=1 addr=112 data=00
+FC1_WRITE bank=1 addr=113 data=01
+FC1_WRITE bank=1 addr=114 data=00
+FC1_WRITE bank=1 addr=115 data=00
+FC1_WRITE bank=1 addr=116 data=00
+FC1_WRITE bank=1 addr=117 data=00
+FC1_WRITE bank=1 addr=118 data=00
+FC1_WRITE bank=1 addr=119 data=01
+FC1_WRITE bank=1 addr=120 data=00
+FC1_WRITE bank=1 addr=121 data=00
+FC1_WRITE bank=1 addr=122 data=05
+FC1_WRITE bank=1 addr=123 data=05
+FC1_WRITE bank=1 addr=124 data=00
+FC1_WRITE bank=1 addr=125 data=00
+FC1_WRITE bank=1 addr=126 data=00
+FC1_WRITE bank=1 addr=127 data=00
+PASS: Inference completed.
+PASS: Class valid
+
+PHASE 5: Prediction
+PASS: Prediction is none (class 0).
+
+PHASE 6: FC2 golden scores
+PASS: Class 0 score 000000019aedc380
+PASS: Class 1 score fffffffe50fb291a
+PASS: Class 2 score 00000000931138ab
+PASS: Class 3 score fffffffe0234e377
+PASS: Class 4 score ffffffff74ba942c
+PASS: Class 5 score 00000000416cc011
+PASS: Class 6 score fffffffd463ff070
+PASS: Class 7 score fffffffd1f075599
+PASS: Class 8 score fffffffc284af825
+
+======================================
+PASS: CNN AXI WRAPPER TEST
+======================================
+$finish called at time : 25123160 ns : File "C:/Users/ASUS/Downloads/FPGA_CNN_Wafer_Vivado/FPGA_CNN_Wafer_Vivado/rtl/tb_cnn_axi_wrapper.sv" Line 391

@@ -1,0 +1,19 @@
+{
+  "sample": "sample_08_Near-full",
+  "ground_truth_index": 8,
+  "ground_truth_class": "Near-full",
+  "predicted_index": 8,
+  "predicted_class": "Near-full",
+  "class_scores_q30": [
+    -58013209428,
+    -4730875700,
+    15952835333,
+    7740259769,
+    4643895672,
+    -12811555303,
+    15840381720,
+    1842466089,
+    17036716207
+  ],
+  "flatten_order": "NCHW"
+}

@@ -1,0 +1,19 @@
+{
+  "sample": "sample_05_Scratch",
+  "ground_truth_index": 5,
+  "ground_truth_class": "Scratch",
+  "predicted_index": 0,
+  "predicted_class": "none",
+  "class_scores_q30": [
+    3180807336,
+    -5047876104,
+    591254531,
+    -6240104987,
+    -59355220,
+    1430819991,
+    -6365820050,
+    -5040971255,
+    -9711001555
+  ],
+  "flatten_order": "NCHW"
+}

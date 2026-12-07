@@ -1,0 +1,24 @@
+HARDWARE MEMORY IMAGE VERIFICATION
+
+Original weight count: 299081
+Hardware weight count: 299081
+Pointwise/FC1 values transformed: 297488
+Depthwise regions preserved: yes
+FC2 region preserved: yes
+Bias count: 298
+Q30 word count: 16
+
+Checks:
+- All layer regions within memory bounds
+- All pointwise/FC1 output counts divisible by four
+- Every four-byte lane read checked
+- Every transformed layer reverse-reconstructed exactly
+- Untouched regions checked byte-for-byte
+- Total weight count preserved
+
+Result: PASS
+
+NOTE:
+This verifies the software memory transformation only.
+It does not establish RTL scheduler correctness, BRAM inference,
+Vivado resource utilization, timing, or FPGA operation.

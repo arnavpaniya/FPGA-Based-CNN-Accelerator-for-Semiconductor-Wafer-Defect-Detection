@@ -1,0 +1,19 @@
+{
+  "sample": "sample_03_Edge-Ring",
+  "ground_truth_index": 3,
+  "ground_truth_class": "Edge-Ring",
+  "predicted_index": 2,
+  "predicted_class": "Edge-Loc",
+  "class_scores_q30": [
+    3048184718,
+    -7997920680,
+    3922993471,
+    -2798386315,
+    -2553307378,
+    -254457667,
+    -11243744634,
+    -19461254939,
+    -17416052191
+  ],
+  "flatten_order": "NCHW"
+}
