@@ -15,7 +15,7 @@ sim-post-processing:
 # --- Web platform ---
 
 backend:
-	cd platform/backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+	cd platform/backend && .venv/bin/uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 1
 
 frontend:
 	cd platform/frontend && npm run dev

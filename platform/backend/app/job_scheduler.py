@@ -18,9 +18,26 @@ class EventBroadcaster:
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._subscribers: Set[asyncio.Queue] = set()
         self._lock = threading.Lock()
+        self._closing = False
+
+    @property
+    def is_closing(self) -> bool:
+        return self._closing
 
     def bind_loop(self, loop: asyncio.AbstractEventLoop) -> None:
         self._loop = loop
+        self._closing = False
+
+    def shutdown(self) -> None:
+        """Wake and terminate all active SSE streams during server reload/shutdown."""
+        self._closing = True
+        with self._lock:
+            subs = list(self._subscribers)
+        for q in subs:
+            if self._loop and self._loop.is_running():
+                self._loop.call_soon_threadsafe(self._safe_put, q, None)
+            else:
+                self._safe_put(q, None)
 
     def subscribe(self) -> asyncio.Queue:
         q: asyncio.Queue = asyncio.Queue(maxsize=200)
@@ -41,7 +58,7 @@ class EventBroadcaster:
                 self._loop.call_soon_threadsafe(self._safe_put, q, message)
 
     @staticmethod
-    def _safe_put(q: asyncio.Queue, message: dict) -> None:
+    def _safe_put(q: asyncio.Queue, message: Optional[dict]) -> None:
         if q.full():
             try:
                 q.get_nowait()

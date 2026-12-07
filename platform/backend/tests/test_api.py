@@ -5,6 +5,7 @@ from PIL import Image
 from fastapi.testclient import TestClient
 
 from app.inference_runner import InferenceRunner
+from app.job_scheduler import EventBroadcaster
 from app.main import app
 
 
@@ -128,3 +129,13 @@ def test_wm811k_npy_and_folder_ground_truth():
         assert raw_resp.headers["content-type"] == "image/png"
 
         client.delete(f"/api/datasets/{ds_id}")
+
+
+def test_event_broadcaster_shutdown_unblocks_subscribers():
+    broadcaster = EventBroadcaster()
+    q = broadcaster.subscribe()
+    assert not broadcaster.is_closing
+    broadcaster.shutdown()
+    assert broadcaster.is_closing
+    assert q.get_nowait() is None
+    broadcaster.unsubscribe(q)

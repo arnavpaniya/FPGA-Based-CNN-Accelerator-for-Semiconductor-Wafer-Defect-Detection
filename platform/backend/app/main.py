@@ -3,7 +3,7 @@ import json
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
@@ -22,7 +22,10 @@ async def lifespan(_app: FastAPI):
     init_db()
     job_scheduler.broadcaster.bind_loop(asyncio.get_running_loop())
     job_scheduler.recover_interrupted_jobs()
-    yield
+    try:
+        yield
+    finally:
+        job_scheduler.broadcaster.shutdown()
 
 
 app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
@@ -292,19 +295,27 @@ def cancel_job(job_id: int, db: Session = Depends(get_db)):
 
 
 @app.get("/api/events")
-async def sse_events():
+async def sse_events(request: Request):
     queue = job_scheduler.broadcaster.subscribe()
 
     async def event_stream():
         try:
             yield f"data: {json.dumps({'type': 'connected'})}\n\n"
-            while True:
+            while not job_scheduler.broadcaster.is_closing:
+                if await request.is_disconnected():
+                    break
                 try:
-                    msg = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    msg = await asyncio.wait_for(queue.get(), timeout=2.0)
+                    if msg is None:
+                        break
                     yield f"data: {json.dumps(msg)}\n\n"
                 except asyncio.TimeoutError:
                     yield ": keepalive\n\n"
         finally:
             job_scheduler.broadcaster.unsubscribe(queue)
 
-    return StreamingResponse(event_stream(), media_type="text/event-stream")
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
