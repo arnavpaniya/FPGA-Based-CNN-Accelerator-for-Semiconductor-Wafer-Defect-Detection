@@ -137,17 +137,20 @@ def delete_dataset(dataset_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/api/datasets/{dataset_id}/upload-chunk")
-async def upload_chunk(
+def upload_chunk(
     dataset_id: int,
     files: List[UploadFile] = File(...),
     labels_json: Optional[str] = Form(default=None),
     db: Session = Depends(get_db),
 ):
-    payload = [(f.filename or "", await f.read()) for f in files]
     try:
-        return dataset_intake.ingest_chunk(db, dataset_id, payload, labels_json)
+        return dataset_intake.ingest_upload_files(db, dataset_id, files, labels_json)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Upload failed: {exc}")
 
 
 @app.post("/api/datasets/{dataset_id}/complete-upload")

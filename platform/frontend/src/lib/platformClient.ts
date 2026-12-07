@@ -2,7 +2,19 @@ import type { DashboardSummary, Dataset, FPGAStatus, InferenceJob, WaferImageIte
 
 const BASE = "/api";
 const DEFAULT_CHUNK_SIZE = 100;
+const DEFAULT_CHUNK_MAX_BYTES = 32 * 1024 * 1024;
 const DEFAULT_CONCURRENCY = 3;
+
+function getDirectApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_BACKEND_URL;
+  if (configured) {
+    return `${configured.replace(/\/$/, "")}/api`;
+  }
+  if (typeof window !== "undefined") {
+    return `${window.location.protocol}//${window.location.hostname}:8000/api`;
+  }
+  return BASE;
+}
 
 export interface ChunkUploadProgress {
   totalFiles: number;
@@ -12,8 +24,8 @@ export interface ChunkUploadProgress {
   totalChunks: number;
 }
 
-async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${url}`, init);
+async function jsonFetch<T>(url: string, init?: RequestInit, base: string = BASE): Promise<T> {
+  const res = await fetch(`${base}${url}`, init);
   if (!res.ok) {
     const text = await res.text();
     let msg = text;
@@ -58,22 +70,40 @@ export const platformClient = {
     fileList: FileList,
     onProgress: (progress: ChunkUploadProgress) => void,
     chunkSize = DEFAULT_CHUNK_SIZE,
-    concurrency = DEFAULT_CONCURRENCY
+    concurrency = DEFAULT_CONCURRENCY,
+    maxChunkBytes = DEFAULT_CHUNK_MAX_BYTES
   ): Promise<ChunkUploadProgress> => {
     const totalFiles = fileList.length;
-    const totalChunks = Math.ceil(totalFiles / chunkSize);
+    const chunks: Array<[number, number]> = [];
+    let i = 0;
+    while (i < totalFiles) {
+      const start = i;
+      let bytes = 0;
+      while (i < totalFiles && i - start < chunkSize) {
+        const f = fileList.item(i);
+        const size = f ? f.size : 0;
+        if (i > start && bytes + size > maxChunkBytes) {
+          break;
+        }
+        bytes += size;
+        i++;
+      }
+      chunks.push([start, i]);
+    }
+
+    const totalChunks = chunks.length;
     let uploadedFiles = 0;
     let rejectedFiles = 0;
     let chunksDone = 0;
 
     onProgress({ totalFiles, uploadedFiles, rejectedFiles, chunksDone, totalChunks });
 
+    const uploadBase = getDirectApiBase();
     let cursor = 0;
     const runWorker = async () => {
       while (cursor < totalChunks) {
         const idx = cursor++;
-        const start = idx * chunkSize;
-        const end = Math.min(start + chunkSize, totalFiles);
+        const [start, end] = chunks[idx];
         const form = new FormData();
         for (let j = start; j < end; j++) {
           const f = fileList.item(j);
@@ -81,7 +111,8 @@ export const platformClient = {
         }
         const res = await jsonFetch<{ accepted: number; rejected: { filename: string }[] }>(
           `/datasets/${datasetId}/upload-chunk`,
-          { method: "POST", body: form }
+          { method: "POST", body: form },
+          uploadBase
         );
         uploadedFiles += res.accepted;
         rejectedFiles += res.rejected.length;

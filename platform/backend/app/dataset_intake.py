@@ -3,7 +3,7 @@ import json
 import shutil
 import uuid
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import BinaryIO, Callable, Dict, Iterable, List, Optional, Tuple
 import numpy as np
 from PIL import Image
 from sqlalchemy import func
@@ -41,6 +41,25 @@ class StorageAdapter:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         return len(data)
+
+    def put_stream(self, object_key: str, file_obj: BinaryIO, chunk_size: int = 4 * 1024 * 1024) -> int:
+        """Stream a file-like object to storage without loading the entire payload into RAM."""
+        if hasattr(file_obj, "seek"):
+            file_obj.seek(0)
+        if self.backend == "s3" and self._s3 is not None:
+            self._s3.upload_fileobj(file_obj, settings.s3_bucket, object_key)
+            return file_obj.tell() if hasattr(file_obj, "tell") else 0
+        target = self._resolve_local(object_key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        written = 0
+        with target.open("wb") as out:
+            while True:
+                buf = file_obj.read(chunk_size)
+                if not buf:
+                    break
+                out.write(buf)
+                written += len(buf)
+        return written
 
     def get_bytes(self, object_key: str) -> bytes:
         if self.backend == "s3" and self._s3 is not None:
@@ -139,6 +158,37 @@ class DatasetIntake:
         files: List[Tuple[str, bytes]],
         labels_json: Optional[str] = None,
     ) -> dict:
+        return self._ingest_entries(
+            db,
+            dataset_id,
+            [(fname, (lambda data: lambda key: self.storage.put_bytes(key, data))(raw)) for fname, raw in files],
+            labels_json,
+        )
+
+    def ingest_upload_files(
+        self,
+        db: Session,
+        dataset_id: int,
+        files: Iterable,
+        labels_json: Optional[str] = None,
+    ) -> dict:
+        return self._ingest_entries(
+            db,
+            dataset_id,
+            [
+                (f.filename or "", (lambda file_obj: lambda key: self.storage.put_stream(key, file_obj))(f.file))
+                for f in files
+            ],
+            labels_json,
+        )
+
+    def _ingest_entries(
+        self,
+        db: Session,
+        dataset_id: int,
+        entries: List[Tuple[str, Callable[[str], int]]],
+        labels_json: Optional[str] = None,
+    ) -> dict:
         ds = db.query(Dataset).filter(Dataset.id == dataset_id).first()
         if not ds:
             raise LookupError("Dataset not found")
@@ -155,7 +205,7 @@ class DatasetIntake:
         added_bytes = 0
         records: List[WaferImage] = []
 
-        for fname, raw in files:
+        for fname, writer in entries:
             safe_name = fname or f"wafer_{uuid.uuid4().hex[:8]}.png"
             try:
                 ext = self.validate_extension(safe_name)
@@ -163,8 +213,9 @@ class DatasetIntake:
                 rejected.append({"filename": safe_name, "reason": str(exc)})
                 continue
 
-            key = f"datasets/{dataset_id}/{uuid.uuid4().hex}_{safe_name.replace('/', '_')}"
-            size = self.storage.put_bytes(key, raw)
+            sanitized = safe_name.replace("/", "_").replace("\\", "_")
+            key = f"datasets/{dataset_id}/{uuid.uuid4().hex}_{sanitized}"
+            size = writer(key)
             added_bytes += size
             accepted += 1
             gt_label = ground_truth_map.get(safe_name) or self.infer_ground_truth_from_path(safe_name)
