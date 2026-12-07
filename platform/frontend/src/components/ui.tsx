@@ -1,6 +1,8 @@
 "use client";
 
-import { AlertTriangle, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AlertTriangle, Check, ChevronDown, X } from "lucide-react";
 import { classColor, isWaferClass } from "../lib/waferClasses";
 import type { InferenceJob } from "../types";
 
@@ -183,5 +185,128 @@ export function ErrorBanner({ message, onDismiss }: { message: string; onDismiss
         <X className="h-4 w-4" />
       </button>
     </div>
+  );
+}
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+export function SelectField({
+  id,
+  value,
+  options,
+  onChange,
+  placeholder = "Select…",
+  ariaLabel,
+  className = "w-full",
+  size = "md",
+}: {
+  id?: string;
+  value: string;
+  options: SelectOption[];
+  onChange: (value: string) => void;
+  placeholder?: string;
+  ariaLabel?: string;
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number; width: number }>({
+    top: 0,
+    left: 0,
+    width: 200,
+  });
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const selected = options.find((o) => o.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const updatePos = () => {
+      if (!btnRef.current) return;
+      const rect = btnRef.current.getBoundingClientRect();
+      setCoords({ top: rect.bottom + 6, left: rect.left, width: rect.width });
+    };
+    updatePos();
+
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (btnRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", updatePos);
+    window.addEventListener("scroll", updatePos, true);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", updatePos);
+      window.removeEventListener("scroll", updatePos, true);
+    };
+  }, [open]);
+
+  const heightCls = size === "sm" ? "h-9 text-xs" : "h-10 text-sm";
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        id={id}
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={`relative flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-3 font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20 ${heightCls} ${className}`}
+      >
+        <span className="truncate text-left">{selected ? selected.label : placeholder}</span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{ top: coords.top, left: coords.left, minWidth: coords.width }}
+            className="fixed z-50 max-h-64 overflow-y-auto rounded-xl border border-slate-300 bg-white p-1.5 shadow-[0_14px_30px_-6px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.95)]"
+          >
+            {options.length === 0 ? (
+              <div className="px-3 py-2 text-xs text-slate-500">{placeholder}</div>
+            ) : (
+              options.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                      isSelected
+                        ? "bg-accent-600 text-white shadow-sm"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    {isSelected && <Check className="h-3.5 w-3.5 shrink-0" />}
+                  </button>
+                );
+              })
+            )}
+          </div>,
+          document.body
+        )}
+    </>
   );
 }

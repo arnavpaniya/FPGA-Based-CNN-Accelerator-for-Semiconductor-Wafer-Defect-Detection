@@ -5,7 +5,16 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND_DIR="$ROOT_DIR/platform/backend"
 FRONTEND_DIR="$ROOT_DIR/platform/frontend"
 
-export WAFER_FPGA_BRIDGE_URL="${WAFER_FPGA_BRIDGE_URL:-http://192.168.2.99:9000}"
+# Mode selection:
+#   ./platform/start.sh                  -> software-only mode (no PYNQ-Z2 board required)
+#   ./platform/start.sh --board          -> connect to PYNQ-Z2 at 192.168.2.99:9000
+#   ./platform/start.sh --board 10.0.0.5 -> connect to PYNQ-Z2 at custom IP:9000
+if [ "${1:-}" = "--board" ]; then
+  BOARD_IP="${2:-192.168.2.99}"
+  export WAFER_FPGA_BRIDGE_URL="http://${BOARD_IP}:9000"
+else
+  export WAFER_FPGA_BRIDGE_URL="${WAFER_FPGA_BRIDGE_URL:-}"
+fi
 
 find_free_port() {
   local port=$1
@@ -30,11 +39,17 @@ if [ ! -d "$FRONTEND_DIR/node_modules" ]; then
   (cd "$FRONTEND_DIR" && npm install)
 fi
 
-echo "[start] Starting FastAPI backend on http://localhost:$BACKEND_PORT (FPGA bridge: $WAFER_FPGA_BRIDGE_URL)"
+if [ -n "$WAFER_FPGA_BRIDGE_URL" ]; then
+  echo "[mode] Hardware mode — PYNQ-Z2 bridge: $WAFER_FPGA_BRIDGE_URL"
+else
+  echo "[mode] Software-only mode (no board attached — zero timeout)"
+fi
+
+echo "[start] FastAPI backend  -> http://localhost:$BACKEND_PORT"
 (cd "$BACKEND_DIR" && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port "$BACKEND_PORT" --reload --timeout-graceful-shutdown 1) &
 BACKEND_PID=$!
 
-echo "[start] Starting Next.js dashboard on http://localhost:$FRONTEND_PORT"
+echo "[start] Next.js dashboard -> http://localhost:$FRONTEND_PORT"
 (cd "$FRONTEND_DIR" && npx next dev -p "$FRONTEND_PORT") &
 FRONTEND_PID=$!
 

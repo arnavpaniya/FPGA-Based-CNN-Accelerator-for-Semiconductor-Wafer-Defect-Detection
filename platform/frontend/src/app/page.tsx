@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, ChevronDown, Database, LayoutDashboard, PlayCircle } from "lucide-react";
+import { BarChart3, Database, LayoutDashboard, PlayCircle } from "lucide-react";
 import { platformClient } from "../lib/platformClient";
 import { DatasetsPage } from "../components/DatasetsPage";
 import { InferencePage } from "../components/InferencePage";
 import { OverviewPage } from "../components/OverviewPage";
 import { ResultsPage } from "../components/ResultsPage";
-import { ProgressBar } from "../components/ui";
+import { ProgressBar, SelectField } from "../components/ui";
 import type { DashboardSummary, Dataset, FPGAStatus, InferenceJob } from "../types";
 
 type Tab = "overview" | "datasets" | "inference" | "results";
@@ -222,22 +222,17 @@ export default function HomePage() {
             <div className="flex items-center gap-2.5">
               <div className="flex items-center gap-2">
                 <span className="hidden text-xs font-medium text-slate-500 sm:inline">Scope</span>
-                <div className="relative">
-                  <select
-                    value={selectedDatasetId ?? ""}
-                    onChange={(e) => setSelectedDatasetId(e.target.value ? Number(e.target.value) : null)}
-                    className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
-                    aria-label="Dataset scope for dashboard and jobs"
-                  >
-                    <option value="">All datasets</option>
-                    {datasets.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        #{d.id} — {d.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-                </div>
+                <SelectField
+                  size="sm"
+                  className="w-44"
+                  ariaLabel="Dataset scope for dashboard and jobs"
+                  value={selectedDatasetId ? String(selectedDatasetId) : ""}
+                  onChange={(v) => setSelectedDatasetId(v ? Number(v) : null)}
+                  options={[
+                    { value: "", label: "All datasets" },
+                    ...datasets.map((d) => ({ value: String(d.id), label: `#${d.id} — ${d.name}` })),
+                  ]}
+                />
               </div>
               <div className="hidden lg:block">
                 <LinkPill fpga={fpga} />

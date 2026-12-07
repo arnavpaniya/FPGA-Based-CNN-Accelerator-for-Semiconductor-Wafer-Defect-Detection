@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     s3_bucket: str = "wafer-datasets"
     s3_access_key: str = ""
     s3_secret_key: str = ""
-    fpga_bridge_url: str = "http://192.168.2.99:9000"
+    fpga_bridge_url: str = ""  # Set e.g. http://192.168.2.99:9000 when a PYNQ-Z2 board is connected
     fpga_request_timeout_s: float = 15.0
     default_batch_size: int = 64
     cors_origins: str = "*"

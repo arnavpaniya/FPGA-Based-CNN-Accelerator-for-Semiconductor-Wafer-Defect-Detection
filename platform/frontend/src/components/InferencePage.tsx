@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Cpu, FlaskConical, ListChecks, Pause, Play, Square } from "lucide-react";
+import { Cpu, FlaskConical, ListChecks, Pause, Play, Square } from "lucide-react";
 import { platformClient } from "../lib/platformClient";
 import type { Dataset, FPGAStatus, InferenceJob } from "../types";
-import { EmptyState, ErrorBanner, ModeBadge, ProgressBar, StatusPill } from "./ui";
+import { EmptyState, ErrorBanner, ModeBadge, ProgressBar, SelectField, StatusPill } from "./ui";
 
 type Mode = "software_mock" | "fpga_pynq_z2";
 
@@ -118,22 +118,16 @@ export function InferencePage({
               <label htmlFor="job-dataset" className="field-label">
                 Dataset
               </label>
-              <div className="relative">
-                <select
-                  id="job-dataset"
-                  value={selectedId ?? ""}
-                  onChange={(e) => setDatasetId(Number(e.target.value))}
-                  className="h-10 w-full appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-9 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
-                >
-                  {datasets.length === 0 && <option value="">No datasets yet</option>}
-                  {datasets.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      #{d.id} — {d.name} ({d.total_images - d.processed_images} pending)
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              </div>
+              <SelectField
+                id="job-dataset"
+                value={selectedId ? String(selectedId) : ""}
+                onChange={(v) => setDatasetId(v ? Number(v) : null)}
+                placeholder="No datasets yet"
+                options={datasets.map((d) => ({
+                  value: String(d.id),
+                  label: `#${d.id} — ${d.name} (${d.total_images - d.processed_images} pending)`,
+                }))}
+              />
             </div>
             <div>
               <label htmlFor="job-batch" className="field-label">

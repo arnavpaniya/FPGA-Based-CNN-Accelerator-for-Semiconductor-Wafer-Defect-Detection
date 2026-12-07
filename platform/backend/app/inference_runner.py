@@ -36,10 +36,19 @@ class PynqBridgeAdapter:
     mode_name = "fpga_pynq_z2"
 
     def __init__(self, base_url: Optional[str] = None, timeout_s: Optional[float] = None) -> None:
-        self.base_url = (base_url or settings.fpga_bridge_url).rstrip("/")
+        raw_url = base_url if base_url is not None else settings.fpga_bridge_url
+        self.base_url = raw_url.strip().rstrip("/")
         self.timeout_s = timeout_s or settings.fpga_request_timeout_s
 
     def check_health(self) -> dict:
+        if not self.base_url:
+            return {
+                "connected": False,
+                "board": "PYNQ-Z2 (XC7Z020)",
+                "clock_mhz": 25,
+                "bitstream_loaded": False,
+                "bridge_url": "software-only (no board configured)",
+            }
         try:
             with httpx.Client(timeout=2.5) as client:
                 resp = client.get(f"{self.base_url}/health")
@@ -64,6 +73,8 @@ class PynqBridgeAdapter:
             }
 
     def infer_batch(self, items: List[Tuple[int, np.ndarray]]) -> List[InferenceResult]:
+        if not self.base_url:
+            raise ConnectionError("No PYNQ-Z2 bridge URL configured (running in software-only mode)")
         payload = {
             "images": [
                 {

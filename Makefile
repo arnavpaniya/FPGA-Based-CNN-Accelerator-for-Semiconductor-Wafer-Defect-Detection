@@ -1,4 +1,4 @@
-.PHONY: sim sim-input-memory sim-compute sim-post-processing backend frontend test build clean
+.PHONY: sim sim-input-memory sim-compute sim-post-processing start start-board backend frontend test build clean
 
 # --- RTL simulation (Icarus Verilog) ---
 sim: sim-input-memory sim-compute sim-post-processing
@@ -13,6 +13,12 @@ sim-post-processing:
 	./hw/post_processing/run_tests.sh
 
 # --- Web platform ---
+
+start:
+	./platform/start.sh
+
+start-board:
+	./platform/start.sh --board
 
 backend:
 	cd platform/backend && .venv/bin/uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 1

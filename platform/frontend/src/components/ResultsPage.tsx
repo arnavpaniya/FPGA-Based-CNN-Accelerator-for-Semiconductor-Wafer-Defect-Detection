@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, ImageOff, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff, Search, X } from "lucide-react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { platformClient } from "../lib/platformClient";
 import { classColor } from "../lib/waferClasses";
 import { WAFER_CLASSES, type DashboardSummary, type Dataset, type WaferImageItem } from "../types";
-import { ClassBadge, EmptyState, ModeBadge, StatusPill, WaferGlyph } from "./ui";
+import { ClassBadge, EmptyState, ModeBadge, SelectField, StatusPill, WaferGlyph } from "./ui";
 
 const PAGE_SIZE = 24;
 
@@ -189,64 +189,51 @@ export function ResultsPage({
 
       {/* Filters */}
       <div className="panel flex flex-wrap items-center gap-2.5 rounded-2xl p-3">
-        <div className="relative">
-          <select
-            value={activeDsId ?? ""}
-            onChange={(e) => {
-              setDatasetId(Number(e.target.value));
-              setPage(1);
-            }}
-            className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
-            aria-label="Dataset"
-          >
-            {datasets.length === 0 && <option value="">No datasets</option>}
-            {datasets.map((d) => (
-              <option key={d.id} value={d.id}>
-                #{d.id} — {d.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-        </div>
+        <SelectField
+          size="sm"
+          className="w-44"
+          ariaLabel="Dataset"
+          value={activeDsId ? String(activeDsId) : ""}
+          onChange={(v) => {
+            setDatasetId(v ? Number(v) : null);
+            setPage(1);
+          }}
+          placeholder="No datasets"
+          options={datasets.map((d) => ({ value: String(d.id), label: `#${d.id} — ${d.name}` }))}
+        />
 
-        <div className="relative">
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
-            aria-label="Status filter"
-          >
-            <option value="">All statuses</option>
-            <option value="success">Success</option>
-            <option value="failed">Failed</option>
-            <option value="unclassified">Unclassified</option>
-            <option value="pending">Pending</option>
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-        </div>
+        <SelectField
+          size="sm"
+          className="w-36"
+          ariaLabel="Status filter"
+          value={statusFilter}
+          onChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
+          options={[
+            { value: "", label: "All statuses" },
+            { value: "success", label: "Success" },
+            { value: "failed", label: "Failed" },
+            { value: "unclassified", label: "Unclassified" },
+            { value: "pending", label: "Pending" },
+          ]}
+        />
 
-        <div className="relative">
-          <select
-            value={classFilter}
-            onChange={(e) => {
-              setClassFilter(e.target.value);
-              setPage(1);
-            }}
-            className="h-9 appearance-none rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-100 pl-3.5 pr-8 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] transition hover:border-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
-            aria-label="Class filter"
-          >
-            <option value="">All 9 classes</option>
-            {WAFER_CLASSES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-        </div>
+        <SelectField
+          size="sm"
+          className="w-40"
+          ariaLabel="Class filter"
+          value={classFilter}
+          onChange={(v) => {
+            setClassFilter(v);
+            setPage(1);
+          }}
+          options={[
+            { value: "", label: "All 9 classes" },
+            ...WAFER_CLASSES.map((c) => ({ value: c, label: c })),
+          ]}
+        />
 
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
