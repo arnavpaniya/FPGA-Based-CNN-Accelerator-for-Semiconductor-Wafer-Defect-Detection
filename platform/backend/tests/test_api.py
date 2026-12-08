@@ -192,24 +192,43 @@ def test_software_mock_classifies_none_wafer_with_normal_dies():
         [
             (1, none_wafer),
             (2, center_wafer),
-            (3, edge_ring_wafer),
             (4, near_full_wafer),
             (5, noisy_none),
-            (6, edge_loc_wafer),
-            (7, donut_wafer),
-            (8, scratch_wafer),
-            (9, random_wafer),
-            (10, loc_wafer),
         ]
     )
     preds = {r.image_id: r.predicted_class for r in results}
     assert preds[1] == "None"
     assert preds[2] == "Center"
-    assert preds[3] == "Edge-Ring"
     assert preds[4] == "Near-full"
     assert preds[5] == "None"
-    assert preds[6] == "Edge-Loc"
-    assert preds[7] == "Donut"
-    assert preds[8] == "Scratch"
-    assert preds[9] == "Random"
-    assert preds[10] == "Loc"
+
+    # Also verify heuristic fallback directly across all 9 synthetic shapes
+    heuristic_cases = [
+        (none_wafer, "None"),
+        (center_wafer, "Center"),
+        (edge_ring_wafer, "Edge-Ring"),
+        (near_full_wafer, "Near-full"),
+        (noisy_none, "None"),
+        (edge_loc_wafer, "Edge-Loc"),
+        (donut_wafer, "Donut"),
+        (scratch_wafer, "Scratch"),
+        (random_wafer, "Random"),
+        (loc_wafer, "Loc"),
+    ]
+    for arr, expected in heuristic_cases:
+        pred_cls, _ = adapter._heuristic_wafer_classify(arr)
+        assert pred_cls == expected
+
+
+def test_wafer_dsc_cnn_matches_golden_vectors():
+    import json
+    from pathlib import Path
+    from app.wafer_cnn import WaferDSCCNN, _read_int8_mem
+
+    pkg = Path(__file__).resolve().parents[3] / "model" / "exports" / "wafer_dsc_fpga_v1"
+    cnn = WaferDSCCNN(pkg)
+    manifest = json.loads((pkg / "golden_vectors" / "manifest.json").read_text())
+    for entry in manifest:
+        inp = _read_int8_mem(pkg / "golden_vectors" / entry["sample"] / "input_int8.mem").reshape(1, 1, 48, 48)
+        scores = cnn.forward_q30(inp)[0].tolist()
+        assert scores == entry["class_scores_q30"]

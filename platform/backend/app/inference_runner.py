@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 from .config import WAFER_CLASSES, settings
+from .wafer_cnn import get_wafer_cnn
 
 TARGET_SIZE = (48, 48)
 
@@ -120,11 +121,30 @@ class SoftwareMockAdapter:
         return {"connected": True, "board": "CPU Software Mock", "clock_mhz": 0, "bitstream_loaded": False}
 
     def infer_batch(self, items: List[Tuple[int, np.ndarray]]) -> List[InferenceResult]:
+        if not items:
+            return []
+        t0 = time.perf_counter()
+        cnn = get_wafer_cnn()
+        if cnn is not None:
+            preds = cnn.predict_batch([arr for _, arr in items])
+            per_img_ms = max(0.35, ((time.perf_counter() - t0) * 1000.0) / len(items))
+            return [
+                InferenceResult(
+                    image_id=image_id,
+                    predicted_class=pred_class,
+                    confidence=conf,
+                    latency_ms=round(per_img_ms, 3),
+                    status="success",
+                    inference_mode=self.mode_name,
+                )
+                for (image_id, _), (pred_class, conf) in zip(items, preds)
+            ]
+
         results: List[InferenceResult] = []
         for image_id, arr in items:
-            t0 = time.perf_counter()
+            t_img = time.perf_counter()
             pred_class, confidence = self._heuristic_wafer_classify(arr)
-            elapsed_ms = max(0.35, (time.perf_counter() - t0) * 1000.0 + 0.4)
+            elapsed_ms = max(0.35, (time.perf_counter() - t_img) * 1000.0 + 0.4)
             results.append(
                 InferenceResult(
                     image_id=image_id,
@@ -216,7 +236,10 @@ class SoftwareMockAdapter:
             sec = ring_mask & (angles >= a0) & (angles < a1)
             ring_sectors.append(float(defect[sec].mean()) if sec.any() else 0.0)
         ring_active = sum(1 for s in ring_sectors if s >= 0.28)
-        if ring_active >= 4 and r_rat > c_rat + 0.08 and r_rat > e_rat + 0.06 and max_cluster >= 18:
+        if (
+            (ring_active >= 4 and r_rat > c_rat + 0.08 and r_rat > e_rat + 0.06)
+            or (ring_active >= 5 and r_rat > c_rat + 0.04 and r_rat > e_rat + 0.08)
+        ) and max_cluster >= 18:
             return "Donut", 0.83
 
         # Scratch: denoised thin defect pixels (>= 2 neighbors in 3x3) with elongated shape
