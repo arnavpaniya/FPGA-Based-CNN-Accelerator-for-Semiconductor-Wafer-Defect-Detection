@@ -233,8 +233,18 @@ class DatasetIntake:
 
         if records:
             db.bulk_save_objects(records)
-            ds.total_images += accepted
-            ds.storage_bytes += added_bytes
+            db.flush()
+            # Recompute totals from wafer_images to avoid lost-update races across concurrent upload chunks
+            total_count, total_bytes = (
+                db.query(
+                    func.count(WaferImage.id),
+                    func.coalesce(func.sum(WaferImage.file_size_bytes), 0),
+                )
+                .filter(WaferImage.dataset_id == dataset_id)
+                .one()
+            )
+            ds.total_images = int(total_count)
+            ds.storage_bytes = int(total_bytes)
             if ds.status == "completed":
                 ds.status = "ready"
             db.commit()
@@ -251,6 +261,16 @@ class DatasetIntake:
         ds = db.query(Dataset).filter(Dataset.id == dataset_id).first()
         if not ds:
             raise LookupError("Dataset not found")
+        total_count, total_bytes = (
+            db.query(
+                func.count(WaferImage.id),
+                func.coalesce(func.sum(WaferImage.file_size_bytes), 0),
+            )
+            .filter(WaferImage.dataset_id == dataset_id)
+            .one()
+        )
+        ds.total_images = int(total_count)
+        ds.storage_bytes = int(total_bytes)
         ds.status = "ready" if ds.total_images > 0 else "uploading"
         db.commit()
         return {"dataset_id": ds.id, "status": ds.status, "total_images": ds.total_images}
