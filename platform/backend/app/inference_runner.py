@@ -139,27 +139,109 @@ class SoftwareMockAdapter:
 
     @staticmethod
     def _heuristic_wafer_classify(arr: np.ndarray) -> Tuple[str, float]:
-        norm = arr.astype(np.float32) / 255.0
-        mean_val = float(norm.mean())
+        # Separate defective dies from normal dies (110 in PNGs, 1 in raw {0,1,2} .npy)
+        if arr.max() <= 2:
+            defect = arr >= 2
+            wafer = arr >= 1
+        else:
+            defect = arr >= 170
+            wafer = arr >= 60
+
+        wafer_area = max(1, int(wafer.sum()))
+        dwr = int(defect.sum()) / wafer_area
+        dir_img = float(defect.mean())
+
+        # 5x5 local defect cluster density (0..25) to distinguish noise from systematic clusters
+        pad5 = np.pad(defect.astype(np.int32), 2, mode="constant")
+        win5 = sum(pad5[dy : dy + 48, dx : dx + 48] for dy in range(5) for dx in range(5))
+        max_cluster = int(win5.max())
+
+        if dwr > 0.68 or dir_img > 0.58:
+            return "Near-full", 0.91
+
         yy, xx = np.ogrid[:48, :48]
         dist = np.sqrt((yy - 23.5) ** 2 + (xx - 23.5) ** 2)
-        center_mean = float(norm[dist < 8.0].mean())
-        ring_mean = float(norm[(dist >= 10.0) & (dist < 17.0)].mean())
-        edge_mean = float(norm[dist >= 18.0].mean())
+        angles = np.arctan2(yy - 23.5, xx - 23.5)
 
-        if mean_val > 0.72:
-            return "Near-full", 0.91
-        if mean_val < 0.08:
-            return "None", 0.95
-        if center_mean > mean_val + 0.22:
+        center_mask = wafer & (dist < 7.5)
+        ring_mask = wafer & (dist >= 8.0) & (dist < 16.0)
+        edge_mask = wafer & (dist >= 16.0)
+
+        c_rat = float(defect[center_mask].mean()) if center_mask.any() else 0.0
+        r_rat = float(defect[ring_mask].mean()) if ring_mask.any() else 0.0
+        e_rat = float(defect[edge_mask].mean()) if edge_mask.any() else 0.0
+
+        q = [
+            int(defect[:24, :24].sum()),
+            int(defect[:24, 24:].sum()),
+            int(defect[24:, :24].sum()),
+            int(defect[24:, 24:].sum()),
+        ]
+        q_tot = max(1, sum(q))
+        q_max_frac = max(q) / q_tot
+        q_min_frac = min(q) / q_tot
+
+        if (
+            dwr >= 0.28
+            and c_rat >= 0.16
+            and r_rat >= 0.16
+            and e_rat >= 0.14
+            and q_min_frac >= 0.12
+            and max(c_rat, r_rat, e_rat) - min(c_rat, r_rat, e_rat) < 0.25
+        ):
+            return "Random", 0.80
+
+        if c_rat > max(r_rat, e_rat) + 0.14 and c_rat >= 0.20 and max_cluster >= 9:
             return "Center", 0.87
-        if edge_mean > mean_val + 0.20:
+
+        edge_sectors = []
+        for k in range(8):
+            a0 = -np.pi + k * (2 * np.pi / 8)
+            a1 = a0 + (2 * np.pi / 8)
+            sec = edge_mask & (angles >= a0) & (angles < a1)
+            edge_sectors.append(float(defect[sec].mean()) if sec.any() else 0.0)
+        edge_active = sum(1 for s in edge_sectors if s >= 0.14)
+        edge_max_sec = max(edge_sectors)
+
+        if e_rat > max(c_rat, r_rat) + 0.06 and edge_active >= 5:
             return "Edge-Ring", 0.85
-        if ring_mean > center_mean + 0.16 and ring_mean > edge_mean + 0.08:
+
+        if edge_max_sec >= 0.36 and edge_active <= 4 and e_rat > c_rat and max_cluster >= 14:
+            return "Edge-Loc", 0.82
+
+        ring_sectors = []
+        for k in range(8):
+            a0 = -np.pi + k * (2 * np.pi / 8)
+            a1 = a0 + (2 * np.pi / 8)
+            sec = ring_mask & (angles >= a0) & (angles < a1)
+            ring_sectors.append(float(defect[sec].mean()) if sec.any() else 0.0)
+        ring_active = sum(1 for s in ring_sectors if s >= 0.28)
+        if ring_active >= 4 and r_rat > c_rat + 0.08 and r_rat > e_rat + 0.06 and max_cluster >= 18:
             return "Donut", 0.83
 
-        idx = int((norm.sum() * 13.0) % len(WAFER_CLASSES))
-        return WAFER_CLASSES[idx], 0.74
+        # Scratch: denoised thin defect pixels (>= 2 neighbors in 3x3) with elongated shape
+        thin = (arr >= 2) if arr.max() <= 2 else (arr >= 145)
+        pad3 = np.pad(thin.astype(np.int32), 1, mode="constant")
+        nbr3 = sum(pad3[dy : dy + 48, dx : dx + 48] for dy in range(3) for dx in range(3))
+        clean_thin = thin & (nbr3 >= 3)
+        if dwr < 0.16 and max_cluster < 22 and int(clean_thin.sum()) >= 12:
+            ys, xs = np.where(clean_thin)
+            pts = np.column_stack([ys, xs]).astype(np.float32)
+            pts -= pts.mean(axis=0)
+            cov = np.cov(pts, rowvar=False)
+            eigvals = np.linalg.eigvalsh(cov)
+            elong = float(eigvals[1] / max(1.0, eigvals[0]))
+            if elong >= 4.5:
+                return "Scratch", 0.78
+
+        # None: low/moderate scattered noise without a solid cluster or quadrant concentration
+        if dwr < 0.25 and max_cluster < 22 and q_max_frac < 0.45:
+            return "None", 0.94
+
+        if max_cluster >= 14 or q_max_frac >= 0.42:
+            return "Loc", 0.79
+
+        return "None", 0.85
 
 
 class InferenceRunner:

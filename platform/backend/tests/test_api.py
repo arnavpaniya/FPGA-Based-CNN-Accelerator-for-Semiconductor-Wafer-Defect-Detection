@@ -139,3 +139,77 @@ def test_event_broadcaster_shutdown_unblocks_subscribers():
     assert broadcaster.is_closing
     assert q.get_nowait() is None
     broadcaster.unsubscribe(q)
+
+
+def test_software_mock_classifies_none_wafer_with_normal_dies():
+    from app.inference_runner import SoftwareMockAdapter
+
+    adapter = SoftwareMockAdapter()
+    yy, xx = np.ogrid[:48, :48]
+    dist = np.sqrt((yy - 23.5) ** 2 + (xx - 23.5) ** 2)
+
+    # Normal None wafer: 0=background, 110=normal dies, sparse isolated 255 noise dies
+    none_wafer = np.zeros((48, 48), dtype=np.uint8)
+    none_wafer[dist <= 21.0] = 110
+    none_wafer[10, 20] = 255
+    none_wafer[30, 15] = 255
+    none_wafer[22, 33] = 255
+
+    # Noisy None wafer with ~15% scattered noise (including slightly more in mid-ring)
+    rng = np.random.default_rng(42)
+    noisy_none = np.zeros((48, 48), dtype=np.uint8)
+    noisy_none[dist <= 21.0] = 110
+    noise_mask = (dist <= 21.0) & (rng.random((48, 48)) < 0.15)
+    noisy_none[noise_mask] = 255
+
+    center_wafer = none_wafer.copy()
+    center_wafer[dist < 6.5] = 255
+
+    edge_ring_wafer = none_wafer.copy()
+    edge_ring_wafer[(dist >= 17.5) & (dist <= 20.5)] = 255
+
+    edge_loc_wafer = none_wafer.copy()
+    edge_loc_wafer[(dist >= 16.5) & (dist <= 21.0) & (yy < 10) & (xx > 18) & (xx < 32)] = 255
+
+    donut_wafer = none_wafer.copy()
+    donut_wafer[(dist >= 10.0) & (dist <= 15.0)] = 255
+
+    scratch_wafer = none_wafer.copy()
+    for i in range(10, 36):
+        scratch_wafer[i, i] = 255
+        scratch_wafer[i, i + 1] = 255
+
+    random_wafer = none_wafer.copy()
+    random_mask = (dist <= 21.0) & (rng.random((48, 48)) < 0.42)
+    random_wafer[random_mask] = 255
+
+    loc_wafer = none_wafer.copy()
+    loc_wafer[8:15, 28:35] = 255
+
+    near_full_wafer = np.full((48, 48), 240, dtype=np.uint8)
+
+    results = adapter.infer_batch(
+        [
+            (1, none_wafer),
+            (2, center_wafer),
+            (3, edge_ring_wafer),
+            (4, near_full_wafer),
+            (5, noisy_none),
+            (6, edge_loc_wafer),
+            (7, donut_wafer),
+            (8, scratch_wafer),
+            (9, random_wafer),
+            (10, loc_wafer),
+        ]
+    )
+    preds = {r.image_id: r.predicted_class for r in results}
+    assert preds[1] == "None"
+    assert preds[2] == "Center"
+    assert preds[3] == "Edge-Ring"
+    assert preds[4] == "Near-full"
+    assert preds[5] == "None"
+    assert preds[6] == "Edge-Loc"
+    assert preds[7] == "Donut"
+    assert preds[8] == "Scratch"
+    assert preds[9] == "Random"
+    assert preds[10] == "Loc"
